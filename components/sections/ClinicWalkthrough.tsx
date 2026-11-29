@@ -110,17 +110,16 @@ const INITIAL_CALL_TASKS = [
   },
 ];
 
-const STAGE_DURATION_MS = 6000;
+const STAGE_DURATION_SEC = 5.5;
 
 export function ClinicWalkthrough() {
   const reducedMotion = useReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(containerRef, { once: false, margin: '-100px' });
+  const inView = useInView(containerRef, { once: false, amount: 0.15 });
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
-  const [isHovered, setIsHovered] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const [isInspecting, setIsInspecting] = useState(false);
 
   // Interactive sample state inside stages
   const [checkedInQueue, setCheckedInQueue] = useState<Record<string, boolean>>({
@@ -130,32 +129,18 @@ export function ClinicWalkthrough() {
   const [nextVisitDays, setNextVisitDays] = useState<number>(5);
   const [callTasks, setCallTasks] = useState(INITIAL_CALL_TASKS);
 
-  const shouldTick = isAutoPlaying && inView && !isHovered && !reducedMotion;
+  const shouldTick = isAutoPlaying && inView && !isInspecting && !reducedMotion;
 
   useEffect(() => {
     if (!shouldTick) return;
-
-    const start = performance.now();
-    let frameId = 0;
-
-    const tick = (now: number) => {
-      const elapsed = now - start;
-      const pct = Math.min(100, (elapsed / STAGE_DURATION_MS) * 100);
-      setProgress(pct);
-      if (elapsed >= STAGE_DURATION_MS) {
-        setActiveIndex((prev) => (prev + 1) % STEPS.length);
-        return;
-      }
-      frameId = requestAnimationFrame(tick);
-    };
-
-    frameId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frameId);
+    const timer = window.setTimeout(() => {
+      setActiveIndex((prev) => (prev + 1) % STEPS.length);
+    }, STAGE_DURATION_SEC * 1000);
+    return () => window.clearTimeout(timer);
   }, [activeIndex, shouldTick]);
 
   const handleSelectStep = (idx: number) => {
     setActiveIndex(idx);
-    setProgress(0);
   };
 
   const toggleQueuePatient = (id: string) => {
@@ -169,6 +154,12 @@ export function ClinicWalkthrough() {
   };
 
   const currentStep = STEPS[activeIndex];
+
+  const badgeLabel = !isAutoPlaying
+    ? 'Paused'
+    : isInspecting
+      ? 'Paused (previewing)'
+      : 'Auto-tour on';
 
   return (
     <section
@@ -195,15 +186,15 @@ export function ClinicWalkthrough() {
                 aria-label={isAutoPlaying ? 'Pause automatic tour' : 'Play automatic tour'}
                 className="inline-flex min-h-[40px] w-fit items-center gap-2 rounded-full border border-[var(--line)] bg-white/80 px-4 py-1.5 text-xs font-semibold text-[var(--ink-2)] shadow-xs transition-colors hover:border-[var(--primary)]/30 hover:text-[var(--ink)] cursor-pointer"
               >
-                {isAutoPlaying ? (
+                {isAutoPlaying && !isInspecting ? (
                   <>
                     <Pause className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
-                    <span>Auto-tour on</span>
+                    <span>{badgeLabel}</span>
                   </>
                 ) : (
                   <>
                     <Play className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
-                    <span>Paused</span>
+                    <span>{badgeLabel}</span>
                   </>
                 )}
               </button>
@@ -211,12 +202,8 @@ export function ClinicWalkthrough() {
           </div>
         </Reveal>
 
-        {/* Horizontal Progress Step Bar (Glide-inspired) */}
-        <div
-          className="mt-8"
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
-        >
+        {/* Horizontal Progress Step Bar — GPU scaleX transform, zero 60fps re-renders */}
+        <div className="mt-8">
           <div
             role="tablist"
             aria-label="Clinic workflow stages"
@@ -225,13 +212,6 @@ export function ClinicWalkthrough() {
             {STEPS.map((step, idx) => {
               const isActive = idx === activeIndex;
               const isPast = idx < activeIndex;
-              const barWidth = isActive
-                ? reducedMotion || !isAutoPlaying
-                  ? 100
-                  : Math.max(8, progress)
-                : isPast
-                  ? 100
-                  : 0;
 
               return (
                 <button
@@ -249,10 +229,23 @@ export function ClinicWalkthrough() {
                   }`}
                 >
                   <span className="relative block h-[3px] w-full overflow-hidden rounded-full bg-slate-200/80">
-                    <span
-                      className="absolute inset-y-0 left-0 rounded-full bg-[var(--primary)] transition-[width] duration-100 ease-linear"
-                      style={{ width: `${barWidth}%` }}
-                    />
+                    {isPast && (
+                      <span className="absolute inset-0 rounded-full bg-[var(--primary)]/45" />
+                    )}
+                    {isActive && (
+                      <motion.span
+                        key={`${step.id}-${shouldTick ? 'run' : 'hold'}`}
+                        initial={{ scaleX: shouldTick ? 0 : 1 }}
+                        animate={{ scaleX: 1 }}
+                        transition={
+                          shouldTick
+                            ? { duration: STAGE_DURATION_SEC, ease: 'linear' }
+                            : { duration: 0.15 }
+                        }
+                        style={{ transformOrigin: 'left' }}
+                        className="absolute inset-0 rounded-full bg-[var(--primary)]"
+                      />
+                    )}
                   </span>
                   <span className="flex items-center gap-2 text-xs font-bold tracking-tight sm:text-sm whitespace-nowrap">
                     <span
@@ -277,10 +270,10 @@ export function ClinicWalkthrough() {
                 id={`walkthrough-panel-${currentStep.id}`}
                 role="tabpanel"
                 aria-labelledby={`walkthrough-tab-${currentStep.id}`}
-                initial={reducedMotion ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reducedMotion ? undefined : { opacity: 0, y: -6 }}
-                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                initial={reducedMotion ? false : { opacity: 0, x: 14 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={reducedMotion ? undefined : { opacity: 0, x: -14 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                 className="grid items-center gap-8 lg:grid-cols-12"
               >
                 {/* Left Story */}
@@ -297,9 +290,15 @@ export function ClinicWalkthrough() {
                   </p>
                 </div>
 
-                {/* Right Interactive Sample Screen */}
+                {/* Right Interactive Sample Screen — pauses auto-tour only while pointer inspects here */}
                 <div className="lg:col-span-7">
-                  <div className="rounded-2xl border border-[var(--line)] bg-white/85 p-4 shadow-sm sm:p-6">
+                  <div
+                    onMouseEnter={() => setIsInspecting(true)}
+                    onMouseLeave={() => setIsInspecting(false)}
+                    onFocusCapture={() => setIsInspecting(true)}
+                    onBlurCapture={() => setIsInspecting(false)}
+                    className="rounded-2xl border border-[var(--line)] bg-white/85 p-4 shadow-sm sm:p-6"
+                  >
                     <div className="mb-4 flex items-center justify-between border-b border-[var(--line)] pb-3">
                       <span className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">
                         {currentStep.tabLabel} preview
