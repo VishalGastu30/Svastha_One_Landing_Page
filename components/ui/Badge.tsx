@@ -1,0 +1,23 @@
+import React from 'react';
+
+interface BadgeProps {
+  tone?: 'primary' | 'offer' | 'muted';
+  children: React.ReactNode;
+  className?: string;
+}
+
+export function Badge({ tone = 'primary', children, className = '' }: BadgeProps) {
+  const tones = {
+    primary: 'bg-[var(--primary-soft)] text-[var(--primary)] border border-[var(--primary)]/15',
+    offer: 'bg-[var(--offer-soft)] text-[var(--offer)] border border-[var(--offer)]/20',
+    muted: 'bg-slate-100 text-[var(--muted)] border border-slate-200',
+  }[tone];
+
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tracking-wide ${tones} ${className}`}
+    >
+      {children}
+    </span>
+  );
+}
