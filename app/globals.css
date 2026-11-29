@@ -176,13 +176,91 @@ dialog::backdrop {
 .aurora-blob-2 { animation: aurora-drift-2 34s ease-in-out infinite; }
 .aurora-blob-3 { animation: aurora-drift-3 24s ease-in-out infinite; }
 
+/* Horizontal marquee ticker animations */
+@keyframes ticker-left {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes ticker-right {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+.ticker-track-left {
+  animation: ticker-left 48s linear infinite;
+  will-change: transform;
+}
+
+.ticker-track-right {
+  animation: ticker-right 56s linear infinite;
+  will-change: transform;
+}
+
+.ticker-group:hover .ticker-track-left,
+.ticker-group:hover .ticker-track-right,
+.ticker-group:focus-within .ticker-track-left,
+.ticker-group:focus-within .ticker-track-right {
+  animation-play-state: paused;
+}
+
+/* Hide scrollbars cleanly for horizontal snap rails */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Cursor-reactive teal spotlight cell */
+.spotlight-cell {
+  position: relative;
+  overflow: hidden;
+}
+
+.spotlight-cell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    300px 210px at var(--mx, 50%) var(--my, 0%),
+    rgba(10, 127, 114, 0.085),
+    transparent 70%
+  );
+  transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .spotlight-cell:hover::after {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .aurora-blob-1,
   .aurora-blob-2,
-  .aurora-blob-3 {
+  .aurora-blob-3,
+  .ticker-track-left,
+  .ticker-track-right {
     animation: none;
+  }
+  .ticker-track-left,
+  .ticker-track-right {
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+  }
+  .ticker-clone {
+    display: none;
+  }
+  .spotlight-cell::after {
+    display: none;
   }
 }
