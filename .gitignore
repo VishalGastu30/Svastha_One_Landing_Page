@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local skills & reference guides
+/ui-ux-pro-max-skill/
+/Anti_AI_UI_Skill.md
