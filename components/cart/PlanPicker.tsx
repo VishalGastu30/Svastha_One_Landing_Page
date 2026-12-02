@@ -6,7 +6,6 @@ import { GST_RATE, PLANS } from '@/lib/pricing.config';
 import type { PlanId } from '@/lib/pricing';
 import { formatINR } from '@/lib/format';
 import { Badge } from '@/components/ui/Badge';
-import { GlassCard } from '@/components/ui/GlassCard';
 import { NeuButton } from '@/components/ui/NeuButton';
 
 interface PlanPickerProps {
@@ -67,7 +66,6 @@ export function PlanPicker({
     }
   }, [drawerOpen]);
 
-  // Light-dismiss fallback for browsers without closedby support
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
@@ -93,10 +91,10 @@ export function PlanPicker({
     <div>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h3 className="text-lg font-bold text-[var(--ink)]">
-            2. Plan per branch
+          <h3 className="text-base font-bold text-[var(--ink)]">
+            Plan per branch
           </h3>
-          <p className="mt-1 text-sm text-[var(--ink-2)]">
+          <p className="mt-0.5 text-sm text-[var(--ink-2)]">
             Choose Core or Retain for each branch.{' '}
             <button
               type="button"
@@ -109,13 +107,13 @@ export function PlanPicker({
         </div>
 
         {branches.length > 1 && !allRetain && (
-          <NeuButton variant="neu" size="sm" onClick={onApplyAllRetain}>
+          <NeuButton variant="ghost" size="sm" onClick={onApplyAllRetain}>
             Apply Retain to all branches
           </NeuButton>
         )}
       </div>
 
-      <div className="mt-5 space-y-5">
+      <div className="mt-4 space-y-5">
         {branches.map((selectedPlan, idx) => {
           const isFirstWithOffer = idx === 0 && foundingApplied;
           const branchLabel =
@@ -128,7 +126,7 @@ export function PlanPicker({
           return (
             <div key={idx} className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-[var(--ink)]">
+                <span className="font-mono-num text-xs font-semibold uppercase tracking-wider text-[var(--ink-2)]">
                   {branchLabel}
                 </span>
                 {isFirstWithOffer && (
@@ -152,10 +150,10 @@ export function PlanPicker({
                   return (
                     <label
                       key={planId}
-                      className={`glass relative flex cursor-pointer flex-col rounded-[20px] p-5 transition-[border-color,box-shadow,transform] duration-150 ${
+                      className={`relative flex cursor-pointer flex-col rounded-2xl border p-5 transition-all duration-150 ${
                         isSelected
-                          ? 'border-2 border-[var(--primary)] bg-white/90 shadow-[0_12px_30px_rgba(10,127,114,0.14)]'
-                          : 'border border-white/85 hover:border-[var(--primary)]/40'
+                          ? 'border-[1.5px] border-[var(--primary)] bg-[var(--primary-soft)]/45 shadow-xs'
+                          : 'border-[var(--line)] bg-white hover:border-[#CFCBC2]'
                       }`}
                     >
                       <input
@@ -168,18 +166,18 @@ export function PlanPicker({
                       />
 
                       <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2.5">
                           <span
                             aria-hidden="true"
                             className={`flex h-5 w-5 items-center justify-center rounded-full border transition-colors ${
                               isSelected
                                 ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
-                                : 'border-slate-300 bg-white'
+                                : 'border-[#CFCBC2] bg-white'
                             }`}
                           >
                             {isSelected && <Check className="h-3.5 w-3.5" />}
                           </span>
-                          <span className="text-base font-extrabold text-[var(--ink)]">
+                          <span className="text-base font-bold text-[var(--ink)]">
                             {PLANS[planId].name}
                           </span>
                         </div>
@@ -188,8 +186,8 @@ export function PlanPicker({
                         )}
                       </div>
 
-                      <div className="mt-3 flex items-baseline gap-2">
-                        <span className="tabular-nums text-2xl font-extrabold text-[var(--ink)]">
+                      <div className="mt-3.5 flex items-baseline gap-2">
+                        <span className="tabular-nums text-2xl font-bold text-[var(--ink)]">
                           {formatINR(price)}
                         </span>
                         {isFirstWithOffer && (
@@ -205,7 +203,7 @@ export function PlanPicker({
                         {formatINR(withGst)} with 18% GST
                       </p>
 
-                      <ul className="mt-3.5 space-y-1.5 text-xs text-[var(--ink-2)]">
+                      <ul className="mt-4 space-y-1.5 border-t border-[var(--line)] pt-3.5 text-xs text-[var(--ink-2)]">
                         {PLAN_BULLETS[planId].map((b) => (
                           <li key={b} className="flex items-start gap-2">
                             <Check
@@ -231,14 +229,14 @@ export function PlanPicker({
         aria-labelledby="comparison-dialog-title"
         onClose={() => setDrawerOpen(false)}
         {...({ closedby: 'any' } as Record<string, string>)}
-        className="w-[min(94vw,760px)] rounded-[24px]"
+        className="w-[min(94vw,760px)] rounded-2xl"
       >
-        <GlassCard strong className="max-h-[85dvh] overflow-y-auto p-6 sm:p-8">
+        <div className="max-h-[85dvh] overflow-y-auto rounded-2xl border border-[var(--line)] bg-white p-6 shadow-2xl sm:p-8">
           <div className="flex items-start justify-between gap-4 border-b border-[var(--line)] pb-4">
             <div>
               <h1
                 id="comparison-dialog-title"
-                className="text-xl font-extrabold text-[var(--ink)] sm:text-2xl"
+                className="text-2xl font-medium text-[var(--ink)] sm:text-3xl"
               >
                 Core vs Retain — Everything included
               </h1>
@@ -250,15 +248,15 @@ export function PlanPicker({
               type="button"
               onClick={() => setDrawerOpen(false)}
               aria-label="Close comparison"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--ink-2)] hover:bg-white/80 hover:text-[var(--ink)] cursor-pointer"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] text-[var(--ink-2)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)] cursor-pointer"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </button>
           </div>
 
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
-            <div className="rounded-2xl border border-[var(--line)] bg-white/60 p-4">
-              <h2 className="text-base font-extrabold text-[var(--ink)]">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-5">
+              <h2 className="font-sans text-base font-bold text-[var(--ink)]">
                 Core (Daily clinic operations)
               </h2>
               <dl className="mt-4 space-y-4 text-sm">
@@ -277,9 +275,9 @@ export function PlanPicker({
               </dl>
             </div>
 
-            <div className="flex flex-col rounded-2xl border border-[var(--primary)]/15 bg-[var(--primary-soft)]/50 p-4">
+            <div className="flex flex-col rounded-xl border border-[var(--primary)]/20 bg-[var(--primary-soft)]/60 p-5">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-base font-extrabold text-[var(--ink)]">
+                <h2 className="font-sans text-base font-bold text-[var(--ink)]">
                   Retain (Everything in Core +)
                 </h2>
                 <Badge tone="primary">Recommended</Badge>
@@ -309,7 +307,7 @@ export function PlanPicker({
               Done
             </NeuButton>
           </div>
-        </GlassCard>
+        </div>
       </dialog>
     </div>
   );
