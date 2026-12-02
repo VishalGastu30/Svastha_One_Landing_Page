@@ -10,7 +10,6 @@ import type { CartInput, CartResult } from '@/lib/pricing';
 import { checkoutContactSchema } from '@/lib/validators';
 import { formatINR } from '@/lib/format';
 import { NeuButton } from '@/components/ui/NeuButton';
-import { GlassCard } from '@/components/ui/GlassCard';
 import { Success } from '@/components/cart/Success';
 
 type ContactForm = z.input<typeof checkoutContactSchema>;
@@ -133,7 +132,7 @@ export function CheckoutModal({
       {...({ closedby: 'any' } as Record<string, string>)}
       className="w-[min(96vw,560px)] rounded-[24px]"
     >
-      <GlassCard strong className="max-h-[90dvh] overflow-y-auto p-6 sm:p-7">
+      <div className="max-h-[90dvh] overflow-y-auto rounded-2xl border border-[var(--line)] bg-white p-6 shadow-2xl sm:p-7">
         {submitStatus === 'success' ? (
           <Success
             mode="checkout"
@@ -362,7 +361,7 @@ export function CheckoutModal({
             </form>
           </>
         )}
-      </GlassCard>
+      </div>
     </dialog>
   );
 }
@@ -405,9 +404,9 @@ function Field({
 }
 
 function inputCls(hasError: boolean) {
-  return `w-full min-h-[48px] rounded-xl border bg-white/90 px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus-visible:outline-2 focus-visible:outline-[var(--primary)] focus-visible:outline-offset-1 font-[inherit] font-size-inherit transition-colors ${
+  return `w-full min-h-[46px] rounded-xl border bg-white px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus-visible:outline-2 focus-visible:outline-[var(--primary)] focus-visible:outline-offset-1 font-[inherit] transition-colors ${
     hasError
-      ? 'border-[var(--error)] bg-red-50/50'
-      : 'border-slate-200 hover:border-slate-300'
+      ? 'border-[var(--error)] bg-red-50/40'
+      : 'border-[var(--line)] hover:border-[#CFCBC2]'
   }`;
 }
