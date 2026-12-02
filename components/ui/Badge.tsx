@@ -10,7 +10,7 @@ export function Badge({ tone = 'primary', children, className = '' }: BadgeProps
   const tones = {
     primary: 'bg-[var(--primary-soft)] text-[var(--primary)] border border-[var(--primary)]/15',
     offer: 'bg-[var(--offer-soft)] text-[var(--offer)] border border-[var(--offer)]/20',
-    muted: 'bg-slate-100 text-[var(--muted)] border border-slate-200',
+    muted: 'bg-[var(--surface-muted)] text-[var(--ink-2)] border border-[var(--line)]',
   }[tone];
 
   return (
