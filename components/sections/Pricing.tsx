@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
 import { track } from '@vercel/analytics';
 import { LIMITS, isFoundingAvailable, getFoundingSpotsLeft } from '@/lib/pricing.config';
 import { computeCart, type CartInput, type PlanId, type CartResult } from '@/lib/pricing';
@@ -39,7 +38,6 @@ function loadCartFromSession(): CartInput {
 function saveCartToSession(cart: CartInput) {
   if (typeof window === 'undefined') return;
   try {
-    // Only non-personal data
     sessionStorage.setItem('svo-cart', JSON.stringify(cart));
   } catch {
     /* ignore */
@@ -67,7 +65,6 @@ function loadCartFromURL(): Partial<CartInput> | null {
 }
 
 export function PricingSection() {
-  const reducedMotion = useReducedMotion();
   const foundingAvailable = isFoundingAvailable();
   const spotsLeft = getFoundingSpotsLeft();
 
@@ -78,19 +75,15 @@ export function PricingSection() {
   const [modalOpen, setModalOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
-  // Hydrate from URL/session on mount
   useEffect(() => {
     const fromURL = loadCartFromURL();
     const fromSession = loadCartFromSession();
-    const initial = fromURL
-      ? { ...fromSession, ...fromURL }
-      : fromSession;
+    const initial = fromURL ? { ...fromSession, ...fromURL } : fromSession;
     setCart(initial);
     setResult(computeCart(initial, foundingAvailable));
     setMounted(true);
   }, [foundingAvailable]);
 
-  // Sync computed result, sessionStorage, and URL after cart changes
   useEffect(() => {
     if (!mounted) return;
     setResult(computeCart(cart, foundingAvailable));
@@ -106,7 +99,6 @@ export function PricingSection() {
   const updateCart = useCallback((patch: Partial<CartInput>) => {
     setCart((prev) => {
       const next = { ...prev, ...patch };
-      // Keep discoverCount within bounds
       if (next.discoverCount > next.branches.length) {
         next.discoverCount = next.branches.length;
       }
@@ -121,7 +113,7 @@ export function PricingSection() {
       if (count > current.length) {
         next = [
           ...current,
-          ...Array(count - current.length).fill('retain') as PlanId[],
+          ...(Array(count - current.length).fill('retain') as PlanId[]),
         ];
       } else {
         next = current.slice(0, count);
@@ -185,38 +177,50 @@ export function PricingSection() {
   if (!mounted) return null;
 
   return (
-    <section id="pricing" className="scroll-mt-24 py-16 sm:py-24 lg:py-28 2xl:py-36">
-      <div className="mx-auto max-w-[1400px] 2xl:max-w-[1600px] px-[clamp(1rem,4vw,4rem)]">
+    <section
+      id="pricing"
+      className="scroll-mt-20 border-t border-[var(--line)] py-16 sm:py-24 lg:py-28"
+    >
+      <div className="mx-auto max-w-[1320px] px-[clamp(1rem,4vw,3rem)]">
         <Reveal>
           <div className="max-w-2xl">
-            <h2 className="text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl 2xl:text-5xl">
-              Build your plan
+            <p className="font-mono-num text-xs font-medium uppercase tracking-widest text-[var(--primary)]">
+              Transparent pricing · GST shown upfront
+            </p>
+            <h2 className="mt-2.5 text-3xl font-medium tracking-tight text-[var(--ink)] sm:text-4xl lg:text-[42px]">
+              Build your{' '}
+              <em className="italic font-normal text-[var(--primary)]">clinic plan.</em>
             </h2>
-            <p className="mt-3 text-base text-[var(--ink-2)] sm:text-lg 2xl:text-xl">
-              Pick your plan, add what you need, and see your price instantly.
-              No surprises: GST is shown upfront.
+            <p className="mt-3 text-base text-[var(--ink-2)] sm:text-lg">
+              Pick your plan, add what you need, and see your exact estimate
+              instantly.
             </p>
           </div>
         </Reveal>
 
         {/* Founding offer banner */}
         {foundingAvailable && (
-          <Reveal delay={0.06}>
-            <div className="mt-6 rounded-2xl border border-[var(--offer)]/20 bg-[var(--offer-soft)] px-5 py-4 sm:flex sm:items-center sm:justify-between sm:gap-4">
+          <Reveal delay={0.05}>
+            <div className="mt-6 rounded-2xl border border-[var(--offer)]/25 bg-[var(--offer-soft)] px-5 py-4 sm:flex sm:items-center sm:justify-between sm:gap-4">
               <div>
                 <p className="text-sm font-bold text-[var(--offer)]">
-                  Founding clinic offer — {spotsLeft} of {LIMITS.maxBranches} spots left
+                  Founding clinic offer —{' '}
+                  <span className="font-mono-num">
+                    {spotsLeft} of {LIMITS.maxBranches}
+                  </span>{' '}
+                  spots left
                 </p>
-                <p className="mt-0.5 text-xs text-[var(--offer)]/80">
-                  First 10 clinics get a lower price on branch 1, locked for 12 months. Spots are confirmed when we reply.
+                <p className="mt-0.5 text-xs text-[var(--offer)]/85">
+                  First 10 clinics lock a lower price on Branch 1 for 12 months.
+                  Spots are confirmed when we reply.
                 </p>
               </div>
               <button
                 type="button"
-                className={`mt-3 sm:mt-0 inline-flex shrink-0 min-h-[40px] items-center rounded-xl border border-[var(--offer)]/30 bg-white px-4 py-2 text-sm font-semibold text-[var(--offer)] hover:bg-[var(--offer-soft)] cursor-pointer transition-colors ${
+                className={`mt-3 sm:mt-0 inline-flex shrink-0 min-h-[40px] items-center rounded-xl border px-4 py-2 text-sm font-semibold cursor-pointer transition-colors ${
                   cart.founding
-                    ? 'bg-[var(--offer-soft)] ring-2 ring-[var(--offer)]'
-                    : ''
+                    ? 'border-[var(--offer)] bg-[var(--offer)] text-white'
+                    : 'border-[var(--offer)]/35 bg-white text-[var(--offer)] hover:bg-amber-50'
                 }`}
                 onClick={() => updateCart({ founding: !cart.founding })}
                 aria-pressed={cart.founding}
@@ -227,59 +231,45 @@ export function PricingSection() {
           </Reveal>
         )}
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-12 2xl:grid-cols-[1fr_420px] 2xl:gap-12">
-          {/* Steps column */}
-          <div className="space-y-8 lg:col-span-7 xl:col-span-8 2xl:col-span-1">
-            <Reveal>
-              <BranchStepper
-                count={cart.branches.length}
-                onChange={handleBranchCount}
-              />
-            </Reveal>
-
-            <Reveal delay={0.04}>
-              <div className="border-t border-[var(--line)] pt-8">
-                <PlanPicker
-                  branches={cart.branches}
-                  foundingApplied={result.offerApplied}
-                  onSelectPlan={handlePlanSelect}
-                  onApplyAllRetain={handleApplyAllRetain}
+        <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:gap-10">
+          {/* Left Configurator */}
+          <div className="space-y-6 lg:col-span-7">
+            {/* Unified Practice & Billing Card */}
+            <div className="divide-y divide-[var(--line)] rounded-2xl border border-[var(--line)] bg-white">
+              <div className="p-5 sm:p-6">
+                <BranchStepper
+                  count={cart.branches.length}
+                  onChange={handleBranchCount}
                 />
               </div>
-            </Reveal>
-
-            <Reveal delay={0.06}>
-              <div className="border-t border-[var(--line)] pt-8">
+              <div className="p-5 sm:p-6">
                 <CycleToggle cycle={cart.cycle} onChange={handleCycle} />
               </div>
-            </Reveal>
+            </div>
 
-            <Reveal delay={0.08}>
-              <div className="border-t border-[var(--line)] pt-8">
-                <AddOns
-                  maxWebsites={cart.branches.length}
-                  discoverCount={cart.discoverCount}
-                  onDiscoverChange={handleDiscoverChange}
-                  studioInterest={cart.studioInterest}
-                  onStudioChange={handleStudio}
-                />
-              </div>
-            </Reveal>
+            {/* Plan per branch */}
+            <PlanPicker
+              branches={cart.branches}
+              foundingApplied={result.offerApplied}
+              onSelectPlan={handlePlanSelect}
+              onApplyAllRetain={handleApplyAllRetain}
+            />
 
-            <Reveal delay={0.1}>
-              <div className="border-t border-[var(--line)] pt-8">
-                <Extras extras={cart.extras} onChange={handleExtras} />
-              </div>
-            </Reveal>
+            {/* Optional Add-ons */}
+            <AddOns
+              maxWebsites={cart.branches.length}
+              discoverCount={cart.discoverCount}
+              onDiscoverChange={handleDiscoverChange}
+              studioInterest={cart.studioInterest}
+              onStudioChange={handleStudio}
+            />
+
+            {/* Extra capacity */}
+            <Extras extras={cart.extras} onChange={handleExtras} />
           </div>
 
-          {/* Summary sticky panel */}
-          <motion.div
-            initial={reducedMotion ? false : { opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-5 xl:col-span-4 2xl:col-span-1"
-          >
+          {/* Right Estimate Sheet */}
+          <div className="lg:col-span-5">
             <Summary
               result={result}
               foundingAvailable={foundingAvailable}
@@ -287,13 +277,16 @@ export function PricingSection() {
               onCheckout={handleCheckout}
               spotsLeft={spotsLeft}
             />
-          </motion.div>
+          </div>
         </div>
 
         {cart.branches.length >= LIMITS.maxBranches && (
           <p className="mt-6 text-sm font-medium text-[var(--muted)]">
             10+ branches?{' '}
-            <a href="#contact" className="text-[var(--primary)] underline underline-offset-4 hover:text-[var(--primary-hover)]">
+            <a
+              href="#contact"
+              className="text-[var(--primary)] underline underline-offset-4 hover:text-[var(--primary-hover)]"
+            >
               Talk to us for a custom price.
             </a>
           </p>
@@ -301,13 +294,13 @@ export function PricingSection() {
       </div>
 
       {/* Mobile sticky bottom bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-[var(--line)] bg-white/90 backdrop-blur-md px-4 py-3 safe-area-pb lg:hidden">
+      <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-[var(--line)] bg-[var(--bg)]/95 backdrop-blur-md px-4 py-3 lg:hidden">
         <div className="mx-auto flex max-w-lg items-center justify-between gap-4">
           <div>
             <p className="text-xs font-medium text-[var(--muted)]">
               {cart.cycle === 'yearly' ? 'Per year (incl. GST)' : 'Per month (incl. GST)'}
             </p>
-            <p className="tabular-nums text-lg font-extrabold text-[var(--ink)]">
+            <p className="tabular-nums text-lg font-bold text-[var(--ink)]">
               {result.recurringTotal.toLocaleString('en-IN', {
                 style: 'currency',
                 currency: 'INR',
@@ -318,7 +311,7 @@ export function PricingSection() {
           <button
             type="button"
             onClick={handleCheckout}
-            className="inline-flex min-h-[48px] items-center rounded-[var(--radius-md)] bg-[var(--primary)] px-6 py-3 text-base font-semibold text-white shadow-[0_6px_18px_rgba(10,127,114,0.22)] active:translate-y-px cursor-pointer"
+            className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--primary)] px-5 py-2.5 text-sm font-semibold text-white active:scale-[0.99] cursor-pointer"
           >
             Send my plan
           </button>
