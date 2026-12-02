@@ -10,13 +10,13 @@ interface CycleToggleProps {
 
 export function CycleToggle({ cycle, onChange }: CycleToggleProps) {
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h3 className="text-lg font-bold text-[var(--ink)]">
-          3. Billing cycle
+        <h3 className="text-base font-bold text-[var(--ink)]">
+          Billing cycle
         </h3>
-        <p className="mt-1 text-sm text-[var(--ink-2)]">
-          Pay monthly or pay upfront for the year and get 2 months free.
+        <p className="mt-0.5 text-xs text-[var(--ink-2)]">
+          Pay monthly or yearly upfront for 2 months free.
         </p>
       </div>
 
