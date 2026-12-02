@@ -22,48 +22,54 @@ const FREE_ITEMS = [
 
 export function WhatYouGet() {
   return (
-    <section id="what-you-get" className="scroll-mt-24 py-16 sm:py-24 lg:py-28 2xl:py-36">
-      <div className="mx-auto max-w-[1400px] 2xl:max-w-[1600px] px-[clamp(1rem,4vw,4rem)]">
+    <section
+      id="what-you-get"
+      className="scroll-mt-20 border-t border-[var(--line)] py-16 sm:py-24 lg:py-28"
+    >
+      <div className="mx-auto max-w-[1320px] px-[clamp(1rem,4vw,3rem)]">
         <Reveal>
           <div className="max-w-2xl">
-            <h2 className="text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl 2xl:text-5xl">
-              Everything your front desk needs, in one place
+            <p className="font-mono-num text-xs font-medium uppercase tracking-widest text-[var(--primary)]">
+              What you get
+            </p>
+            <h2 className="mt-2.5 text-3xl font-medium tracking-tight text-[var(--ink)] sm:text-4xl lg:text-[42px]">
+              Everything your front desk needs,{' '}
+              <em className="italic font-normal text-[var(--primary)]">in one place.</em>
             </h2>
-            <p className="mt-3 text-base text-[var(--ink-2)] sm:text-lg 2xl:text-xl">
+            <p className="mt-3 text-base text-[var(--ink-2)] sm:text-lg">
               Start with Core. Add what you need as you grow.
             </p>
           </div>
         </Reveal>
 
-        {/* Clean Floating Bento Grid — no grey outer box */}
+        {/* Clean Floating Bento — Plans on white/sage, Add-ons on warm linen */}
         <div className="mt-10 grid gap-6 md:grid-cols-12">
           {/* Core */}
-          <Reveal direction="left" className="md:col-span-5">
+          <Reveal className="md:col-span-5">
             <GlassCard hoverLift className="flex h-full flex-col p-6 sm:p-7">
               <div className="flex items-center justify-between">
-                <ClipboardList className="h-6 w-6 text-[var(--primary)]" aria-hidden="true" />
-                <span className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
+                <ClipboardList className="h-5 w-5 text-[var(--primary)]" aria-hidden="true" />
+                <span className="font-mono-num text-[11px] font-medium uppercase tracking-wider text-[var(--muted)]">
                   Base plan
                 </span>
               </div>
               <h3 className="mt-4 text-xl font-bold text-[var(--ink)]">
                 Core: Run the clinic
               </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-2)]">
+              <p className="mt-2 text-sm leading-relaxed text-[var(--ink-2)]">
                 Booking and queue, patient records, dentist notes, billing and
                 expenses, owner dashboard across all branches, WhatsApp
                 confirmation and reminder.
               </p>
 
-              {/* Embedded Mini UI */}
               <div className="mt-auto pt-6">
-                <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)]/85 p-3.5 text-xs">
-                  <div className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+                <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3.5 text-xs">
+                  <div className="mb-2 flex items-center justify-between font-mono-num text-[10px] font-medium uppercase tracking-wider text-[var(--muted)]">
                     <span>Front desk log</span>
                     <span>Sample data</span>
                   </div>
                   <div className="space-y-1.5">
-                    <div className="flex items-center justify-between rounded-lg bg-white px-2.5 py-2 border border-[var(--line)]">
+                    <div className="flex items-center justify-between rounded-lg border border-[var(--line)] bg-white px-2.5 py-2">
                       <span className="font-semibold text-[var(--ink)]">
                         10:30 AM · Root canal (V2)
                       </span>
@@ -72,11 +78,11 @@ export function WhatYouGet() {
                         Confirmed
                       </span>
                     </div>
-                    <div className="flex items-center justify-between rounded-lg bg-white px-2.5 py-2 border border-[var(--line)]">
+                    <div className="flex items-center justify-between rounded-lg border border-[var(--line)] bg-white px-2.5 py-2">
                       <span className="font-semibold text-[var(--ink)]">
                         GST Bill #408 recorded
                       </span>
-                      <span className="font-mono font-semibold text-[var(--ink-2)] tabular-nums">
+                      <span className="tabular-nums font-semibold text-[var(--ink-2)]">
                         ₹1,400
                       </span>
                     </div>
@@ -86,51 +92,46 @@ export function WhatYouGet() {
             </GlassCard>
           </Reveal>
 
-          {/* Retain (Highlighted) */}
-          <Reveal direction="right" delay={0.06} className="md:col-span-7">
-            <GlassCard
-              strong
-              hoverLift
-              className="flex h-full flex-col border-[var(--primary)]/30 bg-gradient-to-br from-white/90 to-[var(--primary-soft)]/45 p-6 sm:p-7"
-            >
+          {/* Retain (Recommended) */}
+          <Reveal delay={0.05} className="md:col-span-7">
+            <div className="flex h-full flex-col rounded-[var(--radius-lg)] border border-[var(--primary)]/25 bg-[var(--primary-soft)]/70 p-6 sm:p-7 transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-sm">
               <div className="flex items-center justify-between gap-2">
-                <Repeat className="h-6 w-6 text-[var(--primary)]" aria-hidden="true" />
+                <Repeat className="h-5 w-5 text-[var(--primary)]" aria-hidden="true" />
                 <Badge tone="primary">Recommended</Badge>
               </div>
               <h3 className="mt-4 text-xl font-bold text-[var(--ink)]">
                 Retain: Bring patients back
               </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-2)]">
+              <p className="mt-2 text-sm leading-relaxed text-[var(--ink-2)]">
                 Everything in Core, plus follow-ups for multi-visit treatments,
                 check-up and cleaning recalls, a &ldquo;Call today&rdquo; list,
                 an after-treatment message, a WhatsApp receptionist, and a
                 recovered-revenue report.
               </p>
 
-              {/* Embedded Mini UI */}
               <div className="mt-auto pt-6">
-                <div className="grid gap-2.5 sm:grid-cols-2">
-                  <div className="rounded-2xl border border-[var(--primary)]/15 bg-white/90 p-3.5 text-xs">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-xl border border-[var(--line)] bg-white p-3.5 text-xs">
                     <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--primary)]">
                       <span className="inline-flex items-center gap-1.5">
                         <MessageSquareText className="h-3.5 w-3.5" aria-hidden="true" />
                         After-treatment
                       </span>
-                      <span className="text-[var(--muted)]">Sample data</span>
+                      <span className="font-mono-num text-[10px] text-[var(--muted)]">Sample</span>
                     </div>
                     <p className="mt-2 font-medium text-[var(--ink)]">
                       &ldquo;Any pain or swelling after yesterday&apos;s visit?&rdquo;
                     </p>
                     <p className="mt-1 text-[11px] text-[var(--muted)]">
-                      Concerning replies alert front desk immediately.
+                      Concerning replies alert front desk right away.
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-[var(--primary)]/15 bg-[var(--primary-soft)]/60 p-3.5 text-xs">
+                  <div className="rounded-xl border border-[var(--primary)]/20 bg-white p-3.5 text-xs">
                     <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--primary)]">
                       <span>Recovered revenue</span>
-                      <span className="text-[var(--muted)]">Sample data</span>
+                      <span className="font-mono-num text-[10px] text-[var(--muted)]">Sample</span>
                     </div>
-                    <p className="mt-1.5 text-2xl font-extrabold text-[var(--ink)] tabular-nums">
+                    <p className="tabular-nums mt-1.5 text-2xl font-bold text-[var(--ink)]">
                       ₹42,500
                     </p>
                     <p className="mt-0.5 text-[11px] text-[var(--ink-2)]">
@@ -138,35 +139,35 @@ export function WhatYouGet() {
                     </p>
                   </div>
                 </div>
-                <p className="mt-3 text-xs font-medium text-[var(--muted)]">
+                <p className="mt-3 text-xs font-medium text-[var(--ink-2)]">
                   Our WhatsApp receptionist answers timings, fees and bookings only — never medical advice.
                 </p>
               </div>
-            </GlassCard>
+            </div>
           </Reveal>
 
           {/* Discover */}
-          <Reveal delay={0.1} direction="up" className="md:col-span-6">
-            <GlassCard hoverLift className="flex h-full flex-col p-6 sm:p-7">
+          <Reveal delay={0.08} className="md:col-span-6">
+            <div className="flex h-full flex-col rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface-muted)] p-6 sm:p-7">
               <div className="flex items-center justify-between">
-                <Globe className="h-6 w-6 text-[var(--primary)]" aria-hidden="true" />
+                <Globe className="h-5 w-5 text-[var(--primary)]" aria-hidden="true" />
                 <Badge tone="muted">Add-on</Badge>
               </div>
               <h3 className="mt-4 text-xl font-bold text-[var(--ink)]">
                 Discover: Be found online
               </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-2)]">
+              <p className="mt-2 text-sm leading-relaxed text-[var(--ink-2)]">
                 A simple, factual website and Google profile upkeep.
               </p>
 
               <div className="mt-auto pt-5">
-                <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--bg)]/85 px-3.5 py-3 text-xs">
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-white px-3.5 py-3 text-xs">
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--primary-soft)] text-[var(--primary)]">
                       <MapPin className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div>
-                      <p className="font-bold text-[var(--ink)]">
+                      <p className="font-semibold text-[var(--ink)]">
                         Clinic Name · Google Profile &amp; Site
                       </p>
                       <p className="text-[11px] text-[var(--muted)]">
@@ -174,37 +175,37 @@ export function WhatYouGet() {
                       </p>
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)] border border-[var(--line)]">
+                  <span className="font-mono-num shrink-0 rounded-full border border-[var(--line)] bg-[var(--bg)] px-2 py-0.5 text-[10px] font-medium uppercase text-[var(--muted)]">
                     Sample
                   </span>
                 </div>
               </div>
-            </GlassCard>
+            </div>
           </Reveal>
 
           {/* Studio */}
-          <Reveal delay={0.14} direction="up" className="md:col-span-6">
-            <GlassCard hoverLift className="flex h-full flex-col p-6 sm:p-7">
+          <Reveal delay={0.12} className="md:col-span-6">
+            <div className="flex h-full flex-col rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface-muted)] p-6 sm:p-7">
               <div className="flex items-center justify-between">
-                <Video className="h-6 w-6 text-[var(--primary)]" aria-hidden="true" />
+                <Video className="h-5 w-5 text-[var(--primary)]" aria-hidden="true" />
                 <Badge tone="muted">Add-on</Badge>
               </div>
               <h3 className="mt-4 text-xl font-bold text-[var(--ink)]">
                 Studio: Tell your story
               </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-2)]">
+              <p className="mt-2 text-sm leading-relaxed text-[var(--ink-2)]">
                 Instagram and YouTube content made by our team, approved by your
                 dentist before posting.
               </p>
 
               <div className="mt-auto pt-5">
-                <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--bg)]/85 px-3.5 py-3 text-xs">
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-white px-3.5 py-3 text-xs">
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-[var(--offer)] border border-amber-200/70">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-amber-200 bg-[var(--offer-soft)] text-[var(--offer)]">
                       <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div>
-                      <p className="font-bold text-[var(--ink)]">
+                      <p className="font-semibold text-[var(--ink)]">
                         Draft reel: Toothbrush care basics
                       </p>
                       <p className="text-[11px] text-[var(--muted)]">
@@ -212,24 +213,29 @@ export function WhatYouGet() {
                       </p>
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-semibold text-[var(--offer)] border border-amber-200/70">
+                  <span className="shrink-0 rounded-full border border-amber-200 bg-[var(--offer-soft)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--offer)]">
                     Approval gate
                   </span>
                 </div>
               </div>
-            </GlassCard>
+            </div>
           </Reveal>
         </div>
 
         {/* Free with every plan strip */}
-        <Reveal delay={0.18}>
-          <GlassCard strong className="mt-6 p-6 sm:p-7">
-            <p className="text-sm font-bold uppercase tracking-wider text-[var(--primary)]">
-              Free with every plan
-            </p>
-            <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Reveal delay={0.15}>
+          <div className="mt-6 overflow-hidden rounded-2xl border border-[var(--line)] bg-white">
+            <div className="border-b border-[var(--line)] px-6 py-3">
+              <p className="font-mono-num text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
+                Included free with every plan
+              </p>
+            </div>
+            <ul className="grid divide-y divide-[var(--line)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
               {FREE_ITEMS.map((item) => (
-                <li key={item} className="flex items-start gap-2.5 text-sm text-[var(--ink)]">
+                <li
+                  key={item}
+                  className="flex items-start gap-2.5 p-5 text-sm font-medium text-[var(--ink)]"
+                >
                   <Check
                     className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]"
                     aria-hidden="true"
@@ -238,19 +244,12 @@ export function WhatYouGet() {
                 </li>
               ))}
             </ul>
-          </GlassCard>
-        </Reveal>
-
-        {/* Small honest note — always above cards, inside section flow */}
-        <Reveal delay={0.22}>
-          <div className="relative z-10 mt-6 flex items-center gap-3 text-xs leading-relaxed text-[var(--muted)]">
-            <span aria-hidden="true" className="hidden sm:block h-px flex-1 bg-[var(--line)]" />
-            <p className="rounded-full border border-[var(--line)] bg-white/80 px-4 py-2 text-center shadow-xs">
-              Our websites and content stay factual: no testimonials, no before/after photos, no &ldquo;best dentist&rdquo; claims. We build to stay within dental advertising guidelines.
-            </p>
-            <span aria-hidden="true" className="hidden sm:block h-px flex-1 bg-[var(--line)]" />
           </div>
         </Reveal>
+
+        <p className="mt-5 text-center text-xs leading-relaxed text-[var(--muted)]">
+          Our websites and content stay factual: no testimonials, no before/after photos, no &ldquo;best dentist&rdquo; claims. We build to stay within dental advertising guidelines.
+        </p>
       </div>
     </section>
   );
