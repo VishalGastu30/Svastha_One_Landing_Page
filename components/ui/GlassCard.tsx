@@ -17,7 +17,7 @@ export function GlassCard({
     <div
       className={`${strong ? 'glass-strong' : 'glass'} ${
         hoverLift
-          ? 'transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-[0_14px_40px_rgba(31,60,100,0.14)]'
+          ? 'transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-[#D4D1C9] hover:shadow-[0_10px_28px_rgba(20,25,23,0.07)]'
           : ''
       } ${className}`}
       {...props}
