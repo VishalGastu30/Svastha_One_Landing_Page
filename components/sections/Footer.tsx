@@ -3,25 +3,30 @@ import { BrandLogo } from '@/components/sections/Navbar';
 
 export function Footer() {
   return (
-    <footer className="border-t border-[var(--line)] bg-white/70 backdrop-blur-md">
-      <div className="mx-auto max-w-[1400px] 2xl:max-w-[1600px] px-[clamp(1rem,4vw,4rem)] py-12">
+    <footer className="border-t border-[var(--line)] bg-white">
+      <div className="mx-auto max-w-[1320px] px-[clamp(1rem,4vw,3rem)] py-12">
         <div className="grid gap-8 md:grid-cols-12">
           <div className="md:col-span-5">
             <BrandLogo />
             <p className="mt-3 max-w-xs text-sm text-[var(--ink-2)]">
-              The front desk for dental clinics.
+              The front desk for dental clinics in India.
             </p>
             {/* TODO(founders): Add {{COMPANY_LEGAL_NAME}}, {{ADDRESS}}, GSTIN: {{GSTIN}} when registered */}
-            <p className="mt-4 text-xs text-[var(--muted)]">
+            <p className="font-mono-num mt-4 text-xs text-[var(--muted)]">
               Svastha One · India
             </p>
           </div>
 
           <div className="md:col-span-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
+            <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
               Product
             </h2>
             <ul className="mt-3 space-y-2.5 text-sm">
+              <li>
+                <a href="#walkthrough" className="text-[var(--ink-2)] hover:text-[var(--primary)]">
+                  Workflow
+                </a>
+              </li>
               <li>
                 <a href="#what-you-get" className="text-[var(--ink-2)] hover:text-[var(--primary)]">
                   What you get
@@ -37,16 +42,11 @@ export function Footer() {
                   FAQ
                 </a>
               </li>
-              <li>
-                <a href="#contact" className="text-[var(--ink-2)] hover:text-[var(--primary)]">
-                  Contact
-                </a>
-              </li>
             </ul>
           </div>
 
           <div className="md:col-span-4">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
+            <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
               Legal &amp; Contact
             </h2>
             <ul className="mt-3 space-y-2.5 text-sm">
