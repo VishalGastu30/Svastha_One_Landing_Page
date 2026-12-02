@@ -15,23 +15,23 @@ export function NeuButton({
   ...props
 }: NeuButtonProps) {
   const sizeClasses = {
-    sm: 'min-h-[44px] px-4 py-2 text-sm',
-    md: 'min-h-[48px] px-6 py-3 text-base',
-    lg: 'min-h-[52px] px-7 py-3.5 text-base',
+    sm: 'min-h-[40px] px-4 py-2 text-sm',
+    md: 'min-h-[46px] px-5 py-2.5 text-sm sm:text-base',
+    lg: 'min-h-[50px] px-6 py-3 text-base',
   }[size];
 
   const variantClasses = {
     primary:
-      'bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] shadow-[0_8px_20px_rgba(10,127,114,0.22)] active:translate-y-px',
-    neu: 'neu text-[var(--ink)] hover:text-[var(--primary)]',
+      'bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] shadow-xs active:scale-[0.99]',
+    neu: 'neu text-[var(--ink)] hover:border-[var(--primary)]/40 hover:text-[var(--primary)]',
     ghost:
-      'bg-transparent text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-white/60 border border-[var(--line)]',
+      'bg-white text-[var(--ink)] border border-[var(--line)] hover:border-[#CFCBC2] hover:bg-[var(--surface-muted)]/60',
   }[variant];
 
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center gap-2 rounded-[var(--radius-md)] font-semibold transition-[background-color,color,transform,box-shadow] duration-150 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${sizeClasses} ${variantClasses} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-[background-color,border-color,color,transform,box-shadow] duration-150 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${sizeClasses} ${variantClasses} ${className}`}
       {...props}
     >
       {children}
