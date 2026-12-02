@@ -26,9 +26,9 @@ export function AddOns({
 
   return (
     <div>
-      <h3 className="text-lg font-bold text-[var(--ink)]">4. Add-ons</h3>
-      <p className="mt-1 text-sm text-[var(--ink-2)]">
-        Optional extras you can add now or later.{' '}
+      <h3 className="text-base font-bold text-[var(--ink)]">Optional add-ons</h3>
+      <p className="mt-0.5 text-sm text-[var(--ink-2)]">
+        Add what you need now or later.{' '}
         <a
           href="#contact"
           className="font-medium text-[var(--primary)] underline underline-offset-4 hover:text-[var(--primary-hover)]"
@@ -37,20 +37,19 @@ export function AddOns({
         </a>
       </p>
 
-      <div className="mt-4 space-y-3.5">
+      <div className="mt-4 divide-y divide-[var(--line)] overflow-hidden rounded-2xl border border-[var(--line)] bg-white">
         {/* Discover */}
-        <div className="glass rounded-[20px] p-5">
+        <div className="p-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3.5">
-              <Globe
-                className="mt-1 h-5 w-5 shrink-0 text-[var(--primary)]"
-                aria-hidden="true"
-              />
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--bg)] text-[var(--primary)]">
+                <Globe className="h-4 w-4" aria-hidden="true" />
+              </span>
               <div>
-                <h4 className="text-base font-bold text-[var(--ink)]">
+                <h4 className="text-sm font-bold text-[var(--ink)] sm:text-base">
                   Discover: website and Google profile
                 </h4>
-                <p className="mt-1 text-sm font-semibold text-[var(--ink)]">
+                <p className="mt-0.5 text-sm font-semibold text-[var(--ink)]">
                   <span className="tabular-nums">{formatINR(DISCOVER.buildOneTime)}</span>{' '}
                   one time + GST per website{' '}
                   <span className="text-xs font-normal text-[var(--muted)]">
@@ -70,25 +69,23 @@ export function AddOns({
                 <button
                   type="button"
                   onClick={() => onDiscoverChange(1)}
-                  className="neu inline-flex min-h-[44px] items-center gap-2 rounded-[14px] px-4 py-2 text-sm font-semibold text-[var(--ink)] cursor-pointer hover:border-[var(--primary)]/40 transition-colors"
+                  className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[var(--line)] bg-white px-4 py-2 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--primary)]/45 hover:text-[var(--primary)] cursor-pointer"
                 >
                   <Plus className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />
                   <span>Add website</span>
                 </button>
               ) : maxWebsites <= 1 ? (
-                /* Single branch — simple "Added" toggle, click to remove */
                 <button
                   type="button"
                   role="switch"
                   aria-checked={true}
                   onClick={() => onDiscoverChange(0)}
-                  className="neu inline-flex min-h-[44px] items-center gap-2 rounded-[14px] border-2 border-[var(--primary)] bg-[var(--primary-soft)] px-4 py-2 text-sm font-semibold text-[var(--primary)] cursor-pointer transition-colors"
+                  className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[var(--primary)] bg-[var(--primary-soft)] px-4 py-2 text-sm font-semibold text-[var(--primary)] cursor-pointer transition-colors"
                 >
                   <Check className="h-4 w-4" aria-hidden="true" />
                   <span>Added</span>
                 </button>
               ) : (
-                /* Multiple branches — stepper so they can pick how many */
                 <NeuStepper
                   value={discoverCount}
                   min={0}
@@ -103,18 +100,17 @@ export function AddOns({
         </div>
 
         {/* Studio */}
-        <div className="glass rounded-[20px] p-5">
+        <div className="p-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3.5">
-              <Video
-                className="mt-1 h-5 w-5 shrink-0 text-[var(--primary)]"
-                aria-hidden="true"
-              />
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--bg)] text-[var(--primary)]">
+                <Video className="h-4 w-4" aria-hidden="true" />
+              </span>
               <div>
-                <h4 className="text-base font-bold text-[var(--ink)]">
+                <h4 className="text-sm font-bold text-[var(--ink)] sm:text-base">
                   Studio: Instagram and YouTube content
                 </h4>
-                <p className="mt-1 text-sm font-medium text-[var(--ink-2)]">
+                <p className="mt-0.5 text-xs font-medium text-[var(--ink-2)] sm:text-sm">
                   Custom price after a short chat. Minimum 3 months.
                 </p>
               </div>
@@ -125,10 +121,10 @@ export function AddOns({
               role="switch"
               aria-checked={studioInterest}
               onClick={() => onStudioChange(!studioInterest)}
-              className={`neu inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-[14px] px-4 py-2 text-sm font-semibold cursor-pointer ${
+              className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition-colors cursor-pointer ${
                 studioInterest
-                  ? 'border-2 border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]'
-                  : 'text-[var(--ink)]'
+                  ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]'
+                  : 'border-[var(--line)] bg-white text-[var(--ink)] hover:border-[var(--primary)]/45'
               }`}
             >
               {studioInterest && <Check className="h-4 w-4" aria-hidden="true" />}
@@ -140,13 +136,15 @@ export function AddOns({
         {/* Voice receptionist (disabled) */}
         <div
           aria-disabled="true"
-          className="glass rounded-[20px] p-5 opacity-60"
+          className="bg-[var(--bg)]/70 p-5 opacity-65"
         >
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <Mic className="h-5 w-5 shrink-0 text-[var(--muted)]" aria-hidden="true" />
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] bg-white text-[var(--muted)]">
+                <Mic className="h-4 w-4" aria-hidden="true" />
+              </span>
               <div>
-                <h4 className="text-base font-bold text-[var(--ink)]">
+                <h4 className="text-sm font-bold text-[var(--ink)]">
                   Voice receptionist
                 </h4>
                 <p className="text-xs text-[var(--ink-2)]">
