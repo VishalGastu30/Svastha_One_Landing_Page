@@ -12,11 +12,17 @@ import { NeuButton } from '@/components/ui/NeuButton';
 import { Reveal } from '@/components/ui/Reveal';
 import { Success } from '@/components/cart/Success';
 
-const contactFormSchema = contactPayloadSchema.omit({
-  consent: true,
-  hp: true,
-  startedAt: true,
-});
+const contactFormSchema = contactPayloadSchema
+  .omit({
+    consent: true,
+    hp: true,
+    startedAt: true,
+  })
+  .extend({
+    consent: z.boolean().refine((v) => v === true, {
+      message: 'Please agree so we can reply to your message.',
+    }),
+  });
 
 type ContactFormValues = z.input<typeof contactFormSchema>;
 
@@ -54,7 +60,7 @@ export function Contact() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...data,
-          consent: true,
+          consent: data.consent,
           hp: '',
           startedAt,
         }),
@@ -268,25 +274,39 @@ export function Contact() {
                   />
                 </ContactField>
 
-                <div className="flex items-start gap-3 pt-1">
-                  <input
-                    id="contact-consent"
-                    type="checkbox"
-                    required
-                    className="mt-1 h-4 w-4 cursor-pointer accent-[var(--primary)]"
-                  />
-                  <label
-                    htmlFor="contact-consent"
-                    className="cursor-pointer text-xs leading-relaxed text-[var(--ink-2)]"
-                  >
-                    I agree that Svastha One may reply to this message and store these details.{' '}
-                    <a
-                      href="/privacy"
-                      className="underline underline-offset-4 hover:text-[var(--primary)]"
+                <div>
+                  <div className="flex items-start gap-3 pt-1">
+                    <input
+                      id="contact-consent"
+                      type="checkbox"
+                      aria-required="true"
+                      aria-invalid={!!errors.consent}
+                      aria-describedby={errors.consent ? 'contact-consent-error' : undefined}
+                      className="mt-1 h-4 w-4 cursor-pointer accent-[var(--primary)]"
+                      {...register('consent')}
+                    />
+                    <label
+                      htmlFor="contact-consent"
+                      className="cursor-pointer text-xs leading-relaxed text-[var(--ink-2)]"
                     >
-                      See Privacy.
-                    </a>
-                  </label>
+                      I agree that Svastha One may reply to this message and store these details.{' '}
+                      <a
+                        href="/privacy"
+                        className="underline underline-offset-4 hover:text-[var(--primary)]"
+                      >
+                        See Privacy.
+                      </a>
+                    </label>
+                  </div>
+                  {errors.consent?.message && (
+                    <p
+                      id="contact-consent-error"
+                      role="alert"
+                      className="mt-1.5 text-xs font-medium text-[var(--error)]"
+                    >
+                      {errors.consent.message}
+                    </p>
+                  )}
                 </div>
 
                 <NeuButton

@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'The front desk for dental clinics in India.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#F6F8FB',
-    theme_color: '#0A7F72',
+    background_color: '#FAF9F6',
+    theme_color: '#0D5C52',
     icons: [{ src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' }],
   };
 }

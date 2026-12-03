@@ -230,11 +230,11 @@ export function WhatYouGet() {
                 Included free with every plan
               </p>
             </div>
-            <ul className="grid divide-y divide-[var(--line)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+            <ul className="grid gap-px bg-[var(--line)] sm:grid-cols-2 lg:grid-cols-4">
               {FREE_ITEMS.map((item) => (
                 <li
                   key={item}
-                  className="flex items-start gap-2.5 p-5 text-sm font-medium text-[var(--ink)]"
+                  className="flex items-start gap-2.5 bg-white p-5 text-sm font-medium text-[var(--ink)]"
                 >
                   <Check
                     className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]"

@@ -4,7 +4,7 @@ import { BrandLogo } from '@/components/sections/Navbar';
 export function Footer() {
   return (
     <footer className="border-t border-[var(--line)] bg-white">
-      <div className="mx-auto max-w-[1320px] px-[clamp(1rem,4vw,3rem)] py-12">
+      <div className="mx-auto max-w-[1320px] px-[clamp(1rem,4vw,3rem)] pt-12 pb-24 lg:pb-12">
         <div className="grid gap-8 md:grid-cols-12">
           <div className="md:col-span-5">
             <BrandLogo />
@@ -23,22 +23,22 @@ export function Footer() {
             </h2>
             <ul className="mt-3 space-y-2.5 text-sm">
               <li>
-                <a href="#walkthrough" className="text-[var(--ink-2)] hover:text-[var(--primary)]">
+                <a href="/#walkthrough" className="text-[var(--ink-2)] hover:text-[var(--primary)]">
                   Workflow
                 </a>
               </li>
               <li>
-                <a href="#what-you-get" className="text-[var(--ink-2)] hover:text-[var(--primary)]">
+                <a href="/#what-you-get" className="text-[var(--ink-2)] hover:text-[var(--primary)]">
                   What you get
                 </a>
               </li>
               <li>
-                <a href="#pricing" className="text-[var(--ink-2)] hover:text-[var(--primary)]">
+                <a href="/#pricing" className="text-[var(--ink-2)] hover:text-[var(--primary)]">
                   Pricing
                 </a>
               </li>
               <li>
-                <a href="#faq" className="text-[var(--ink-2)] hover:text-[var(--primary)]">
+                <a href="/#faq" className="text-[var(--ink-2)] hover:text-[var(--primary)]">
                   FAQ
                 </a>
               </li>

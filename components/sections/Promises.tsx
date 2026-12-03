@@ -46,13 +46,13 @@ export function Promises() {
         </Reveal>
 
         <Reveal delay={0.08}>
-          <div className="mt-8 grid divide-y divide-[var(--line)] overflow-hidden rounded-2xl border border-[var(--line)] bg-white sm:grid-cols-2 sm:divide-y-0 sm:divide-x lg:grid-cols-4">
+          <div className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--line)] sm:grid-cols-2 lg:grid-cols-4">
             {PROMISES.map((item) => {
               const Icon = item.icon;
               return (
                 <div
                   key={item.title}
-                  className="p-6 sm:p-7 transition-colors hover:bg-[var(--bg)]/70"
+                  className="bg-white p-6 sm:p-7 transition-colors hover:bg-[var(--bg)]"
                 >
                   <div className="flex items-center justify-between">
                     <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--bg)] text-[var(--primary)]">

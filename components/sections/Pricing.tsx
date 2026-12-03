@@ -174,8 +174,6 @@ export function PricingSection() {
     setModalOpen(true);
   }, []);
 
-  if (!mounted) return null;
-
   return (
     <section
       id="pricing"

@@ -15,8 +15,8 @@ export default function OpenGraphImage() {
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: '72px 80px',
-          background: 'linear-gradient(135deg, #F6F8FB 0%, #E6F7F4 100%)',
-          color: '#0B1B2B',
+          background: 'linear-gradient(135deg, #FAF9F6 0%, #EBF4F1 100%)',
+          color: '#141917',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
@@ -25,7 +25,7 @@ export default function OpenGraphImage() {
               width: 64,
               height: 64,
               borderRadius: 18,
-              background: '#0A7F72',
+              background: '#0D5C52',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -47,11 +47,11 @@ export default function OpenGraphImage() {
           <div style={{ fontSize: 84, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2 }}>
             Stop losing patients between visits.
           </div>
-          <div style={{ fontSize: 34, color: '#3B4A5C' }}>
+          <div style={{ fontSize: 34, color: '#4A524F' }}>
             Booking, records, billing and WhatsApp follow-ups for dental clinics.
           </div>
         </div>
-        <div style={{ display: 'flex', gap: 16, fontSize: 26, fontWeight: 600, color: '#0A7F72' }}>
+        <div style={{ display: 'flex', gap: 16, fontSize: 26, fontWeight: 600, color: '#0D5C52' }}>
           <span>Flat monthly fee</span>
           <span>·</span>
           <span>No commission per patient</span>

@@ -5,7 +5,7 @@ import { Footer } from '@/components/sections/Footer';
 import { GlassCard } from '@/components/ui/GlassCard';
 
 export const metadata: Metadata = {
-  title: 'Terms of Service — Svastha One',
+  title: 'Terms of Service',
   description: 'Terms of service and subscription basics for Svastha One.',
 };
 
@@ -19,7 +19,7 @@ export default function TermsPage() {
           <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">
             Legal
           </p>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[var(--ink)]">
+          <h1 className="mt-2 text-3xl font-medium tracking-tight text-[var(--ink)] sm:text-4xl">
             Terms of Service
           </h1>
           <p className="mt-2 text-sm text-[var(--muted)]">
@@ -28,7 +28,7 @@ export default function TermsPage() {
 
           <div className="mt-8 space-y-6 text-sm leading-relaxed text-[var(--ink-2)]">
             <section>
-              <h2 className="text-base font-bold text-[var(--ink)]">
+              <h2 className="font-sans text-base font-bold text-[var(--ink)]">
                 1. Plan requests and quotes
               </h2>
               <p className="mt-2">
@@ -39,7 +39,7 @@ export default function TermsPage() {
             </section>
 
             <section>
-              <h2 className="text-base font-bold text-[var(--ink)]">
+              <h2 className="font-sans text-base font-bold text-[var(--ink)]">
                 2. Trial and minimum term
               </h2>
               <p className="mt-2">
@@ -50,7 +50,7 @@ export default function TermsPage() {
             </section>
 
             <section>
-              <h2 className="text-base font-bold text-[var(--ink)]">
+              <h2 className="font-sans text-base font-bold text-[var(--ink)]">
                 3. Data ownership
               </h2>
               <p className="mt-2">
@@ -60,7 +60,7 @@ export default function TermsPage() {
             </section>
 
             <section>
-              <h2 className="text-base font-bold text-[var(--ink)]">
+              <h2 className="font-sans text-base font-bold text-[var(--ink)]">
                 4. Scope of software
               </h2>
               <p className="mt-2">

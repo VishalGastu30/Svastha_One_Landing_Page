@@ -1,20 +1,21 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { Menu, X } from 'lucide-react';
 import { NeuButton } from '@/components/ui/NeuButton';
 
 const NAV_LINKS = [
-  { href: '#walkthrough', label: 'Workflow' },
-  { href: '#what-you-get', label: 'What you get' },
-  { href: '#pricing', label: 'Pricing' },
-  { href: '#faq', label: 'FAQ' },
+  { href: '/#walkthrough', label: 'Workflow' },
+  { href: '/#what-you-get', label: 'What you get' },
+  { href: '/#pricing', label: 'Pricing' },
+  { href: '/#faq', label: 'FAQ' },
 ];
 
 export function BrandLogo() {
   return (
-    <a
-      href="#"
+    <Link
+      href="/"
       className="inline-flex items-center gap-2.5 text-[var(--ink)]"
     >
       {/* TODO(founders): Replace placeholder SVG with official {{LOGO}} SVG */}
@@ -38,7 +39,7 @@ export function BrandLogo() {
       <span className="font-serif-display text-2xl font-medium tracking-tight">
         Svastha One
       </span>
-    </a>
+    </Link>
   );
 }
 
@@ -78,12 +79,12 @@ export function Navbar() {
 
         <div className="hidden md:flex items-center gap-4">
           <a
-            href="#contact"
+            href="/#contact"
             className="text-sm font-medium text-[var(--ink-2)] transition-colors hover:text-[var(--ink)]"
           >
             Talk to us
           </a>
-          <a href="#pricing">
+          <a href="/#pricing">
             <NeuButton size="sm">Build your plan</NeuButton>
           </a>
         </div>
@@ -118,7 +119,7 @@ export function Navbar() {
               </a>
             ))}
             <a
-              href="#contact"
+              href="/#contact"
               onClick={() => setMobileOpen(false)}
               className="flex min-h-[44px] items-center rounded-lg px-3 text-base font-medium text-[var(--ink-2)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]"
             >
@@ -126,7 +127,7 @@ export function Navbar() {
             </a>
           </div>
           <a
-            href="#pricing"
+            href="/#pricing"
             onClick={() => setMobileOpen(false)}
             className="mt-3 block"
           >

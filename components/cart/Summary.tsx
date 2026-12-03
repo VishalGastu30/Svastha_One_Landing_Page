@@ -54,6 +54,18 @@ export function Summary({
   onCheckout,
   spotsLeft,
 }: SummaryProps) {
+  const [dateLabel, setDateLabel] = useState('');
+
+  useEffect(() => {
+    setDateLabel(
+      new Date().toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      })
+    );
+  }, []);
+
   const {
     recurringLines,
     recurringSubtotal,
@@ -78,12 +90,8 @@ export function Summary({
           <p className="font-mono-num text-xs font-semibold uppercase tracking-widest text-[var(--ink)]">
             Plan Estimate
           </p>
-          <p className="font-mono-num mt-0.5 text-[11px] text-[var(--muted)]">
-            {new Date().toLocaleDateString('en-IN', {
-              day: '2-digit',
-              month: 'short',
-              year: 'numeric',
-            })}
+          <p className="font-mono-num mt-0.5 min-h-[16px] text-[11px] text-[var(--muted)]">
+            {dateLabel}
           </p>
         </div>
         <a

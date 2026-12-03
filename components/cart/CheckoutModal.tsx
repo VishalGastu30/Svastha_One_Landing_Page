@@ -5,14 +5,20 @@ import { X } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { track } from '@vercel/analytics';
-import type { z } from 'zod';
+import { z } from 'zod';
 import type { CartInput, CartResult } from '@/lib/pricing';
 import { checkoutContactSchema } from '@/lib/validators';
 import { formatINR } from '@/lib/format';
 import { NeuButton } from '@/components/ui/NeuButton';
 import { Success } from '@/components/cart/Success';
 
-type ContactForm = z.input<typeof checkoutContactSchema>;
+const checkoutFormSchema = checkoutContactSchema.extend({
+  consent: z.boolean().refine((v) => v === true, {
+    message: 'Please agree so we can contact you about this request.',
+  }),
+});
+
+type ContactForm = z.input<typeof checkoutFormSchema>;
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -44,7 +50,7 @@ export function CheckoutModal({
     getValues,
     reset,
   } = useForm<ContactForm>({
-    resolver: zodResolver(checkoutContactSchema),
+    resolver: zodResolver(checkoutFormSchema),
   });
 
   // Open / close native dialog
@@ -84,13 +90,14 @@ export function CheckoutModal({
     setErrorMsg('');
 
     try {
+      const { consent, ...contactData } = data;
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           cart,
-          contact: data,
-          consent: true,
+          contact: contactData,
+          consent,
           hp: '',
           startedAt,
         }),
@@ -321,23 +328,37 @@ export function CheckoutModal({
               </Field>
 
               {/* Consent */}
-              <div className="flex items-start gap-3 pt-1">
-                <input
-                  id="checkout-consent"
-                  type="checkbox"
-                  className="mt-1 h-4 w-4 cursor-pointer accent-[var(--primary)]"
-                  required
-                />
-                <label
-                  htmlFor="checkout-consent"
-                  className="cursor-pointer text-xs leading-relaxed text-[var(--ink-2)]"
-                >
-                  I agree that Svastha One may contact me about this request and
-                  store these details.{' '}
-                  <a href="/privacy" target="_blank" className="underline underline-offset-4 hover:text-[var(--primary)]">
-                    See Privacy.
-                  </a>
-                </label>
+              <div>
+                <div className="flex items-start gap-3 pt-1">
+                  <input
+                    id="checkout-consent"
+                    type="checkbox"
+                    aria-required="true"
+                    aria-invalid={!!errors.consent}
+                    aria-describedby={errors.consent ? 'checkout-consent-error' : undefined}
+                    className="mt-1 h-4 w-4 cursor-pointer accent-[var(--primary)]"
+                    {...register('consent')}
+                  />
+                  <label
+                    htmlFor="checkout-consent"
+                    className="cursor-pointer text-xs leading-relaxed text-[var(--ink-2)]"
+                  >
+                    I agree that Svastha One may contact me about this request and
+                    store these details.{' '}
+                    <a href="/privacy" target="_blank" className="underline underline-offset-4 hover:text-[var(--primary)]">
+                      See Privacy.
+                    </a>
+                  </label>
+                </div>
+                {errors.consent?.message && (
+                  <p
+                    id="checkout-consent-error"
+                    role="alert"
+                    className="mt-1.5 text-xs font-medium text-[var(--error)]"
+                  >
+                    {errors.consent.message}
+                  </p>
+                )}
               </div>
 
               <NeuButton
