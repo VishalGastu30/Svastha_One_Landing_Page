@@ -28,7 +28,30 @@ export function Hero() {
   const reducedMotion = useReducedMotion();
 
   return (
-    <section className="relative pt-10 pb-16 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28 2xl:pt-24 2xl:pb-36">
+    <section
+      aria-labelledby="hero-heading"
+      className="relative overflow-hidden pt-10 pb-14 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24 2xl:pt-24 2xl:pb-32"
+    >
+      {/* Soft clinical wash + masked grid for depth */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(60% 55% at 78% 38%, rgba(10,127,114,0.10), transparent 70%), radial-gradient(45% 45% at 8% 8%, rgba(125,211,252,0.18), transparent 70%)',
+          }}
+        />
+        <div
+          className="absolute inset-0 opacity-[0.5]"
+          style={{
+            backgroundImage:
+              'linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px)',
+            backgroundSize: '56px 56px',
+            maskImage: 'radial-gradient(70% 70% at 60% 40%, #000, transparent 75%)',
+            WebkitMaskImage: 'radial-gradient(70% 70% at 60% 40%, #000, transparent 75%)',
+          }}
+        />
+      </div>
       <div className="mx-auto max-w-[1400px] 2xl:max-w-[1600px] px-[clamp(1rem,4vw,4rem)]">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10 2xl:gap-16">
           {/* Left Column */}
@@ -37,7 +60,7 @@ export function Hero() {
               For dental clinics in India
             </Badge>
 
-            <h1 className="text-[clamp(2.25rem,4.5vw,5.25rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-[var(--ink)]">
+            <h1 id="hero-heading" className="text-[clamp(2.25rem,4.5vw,5.25rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-[var(--ink)]">
               {HEADLINE_WORDS.map((word, idx) => (
                 <motion.span
                   key={word}
@@ -106,7 +129,7 @@ export function Hero() {
           </div>
 
           {/* Right Column: Floating Clinic Dashboard Mockup */}
-          <div className="relative lg:col-span-6 2xl:col-span-5 pb-4 sm:pb-16">
+          <div className="relative lg:col-span-6 2xl:col-span-5 pb-4 sm:pb-[5.5rem]">
             <motion.div
               animate={
                 reducedMotion

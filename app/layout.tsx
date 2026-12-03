@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Manrope } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/react';
+import { FAQ_ITEMS } from '@/lib/faq';
 import './globals.css';
 
 const manrope = Manrope({
@@ -17,31 +18,44 @@ const inter = Inter({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://svasthaone.in';
 
+const TITLE = 'Svastha One | The front desk for dental clinics in India';
+const DESCRIPTION =
+  'Booking, patient records, billing and WhatsApp follow-ups for dental clinics in India. Flat monthly fee, no commission per patient, free setup and data move. Try it free for 14 days.';
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: 'Svastha One | The front desk for dental clinics in India',
-  description:
-    'Booking, records, billing and WhatsApp follow-ups for dental clinics. Flat monthly fee, no commission per patient. Build your plan online.',
+  title: { default: TITLE, template: '%s | Svastha One' },
+  description: DESCRIPTION,
+  applicationName: 'Svastha One',
+  keywords: [
+    'dental clinic software India',
+    'dental practice management',
+    'dental clinic billing software',
+    'WhatsApp appointment reminders',
+    'patient recall software',
+    'dental EMR India',
+  ],
+  alternates: { canonical: '/' },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
+  },
   openGraph: {
-    title: 'Svastha One | The front desk for dental clinics in India',
-    description:
-      'Booking, records, billing and WhatsApp follow-ups for dental clinics. Flat monthly fee, no commission per patient.',
+    title: TITLE,
+    description: DESCRIPTION,
     url: siteUrl,
     siteName: 'Svastha One',
     locale: 'en_IN',
     type: 'website',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'Svastha One — The front desk for dental clinics in India',
-      },
-    ],
   },
-  icons: {
-    icon: '/favicon.svg',
+  twitter: {
+    card: 'summary_large_image',
+    title: TITLE,
+    description: DESCRIPTION,
   },
+  icons: { icon: '/favicon.svg' },
+  formatDetection: { telephone: false, email: false, address: false },
 };
 
 export const viewport: Viewport = {
@@ -56,18 +70,49 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const organizationJsonLd = {
+  const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: 'Svastha One',
-    url: siteUrl,
-    logo: `${siteUrl}/favicon.svg`,
-    contactPoint: {
-      '@type': 'ContactPoint',
-      email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'hello@svasthaone.in',
-      contactType: 'sales',
-      areaServed: 'IN',
-    },
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': `${siteUrl}/#organization`,
+        name: 'Svastha One',
+        url: siteUrl,
+        logo: `${siteUrl}/favicon.svg`,
+        contactPoint: {
+          '@type': 'ContactPoint',
+          email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'hello@svasthaone.in',
+          contactType: 'sales',
+          areaServed: 'IN',
+          availableLanguage: ['en'],
+        },
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${siteUrl}/#website`,
+        url: siteUrl,
+        name: 'Svastha One',
+        inLanguage: 'en-IN',
+        publisher: { '@id': `${siteUrl}/#organization` },
+      },
+      {
+        '@type': 'SoftwareApplication',
+        name: 'Svastha One',
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Web',
+        description: DESCRIPTION,
+        publisher: { '@id': `${siteUrl}/#organization` },
+        audience: { '@type': 'BusinessAudience', name: 'Dental clinics in India' },
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: FAQ_ITEMS.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: { '@type': 'Answer', text: item.a },
+        })),
+      },
+    ],
   };
 
   return (
@@ -82,7 +127,7 @@ export default function RootLayout({
         {children}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
         />
         <Analytics />
       </body>
