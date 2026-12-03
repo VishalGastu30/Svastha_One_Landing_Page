@@ -29,12 +29,12 @@ export function WhatYouGet() {
       <div className="mx-auto max-w-[1320px] px-[clamp(1rem,4vw,3rem)]">
         <Reveal>
           <div className="max-w-2xl">
-            <p className="font-mono-num text-xs font-medium uppercase tracking-widest text-[var(--primary)]">
+            <p className="eyebrow">
               What you get
             </p>
-            <h2 className="mt-2.5 text-3xl font-medium tracking-tight text-[var(--ink)] sm:text-4xl lg:text-[42px]">
+            <h2 className="mt-3 text-3xl font-semibold leading-[1.06] tracking-[-0.025em] text-[var(--ink)] sm:text-4xl lg:text-[42px]">
               Everything your front desk needs,{' '}
-              <em className="italic font-normal text-[var(--primary)]">in one place.</em>
+              <span className="text-[var(--primary)]">in one place.</span>
             </h2>
             <p className="mt-3 text-base text-[var(--ink-2)] sm:text-lg">
               Start with Core. Add what you need as you grow.
@@ -69,7 +69,7 @@ export function WhatYouGet() {
                     <span>Sample data</span>
                   </div>
                   <div className="space-y-1.5">
-                    <div className="flex items-center justify-between rounded-lg border border-[var(--line)] bg-white px-2.5 py-2">
+                    <div className="flex items-center justify-between rounded-[6px] border border-[var(--line)] bg-[var(--surface)] px-2.5 py-2">
                       <span className="font-semibold text-[var(--ink)]">
                         10:30 AM · Root canal (V2)
                       </span>
@@ -78,7 +78,7 @@ export function WhatYouGet() {
                         Confirmed
                       </span>
                     </div>
-                    <div className="flex items-center justify-between rounded-lg border border-[var(--line)] bg-white px-2.5 py-2">
+                    <div className="flex items-center justify-between rounded-[6px] border border-[var(--line)] bg-[var(--surface)] px-2.5 py-2">
                       <span className="font-semibold text-[var(--ink)]">
                         GST Bill #408 recorded
                       </span>
@@ -111,7 +111,7 @@ export function WhatYouGet() {
 
               <div className="mt-auto pt-6">
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-xl border border-[var(--line)] bg-white p-3.5 text-xs">
+                  <div className="rounded-[8px] border border-[var(--line)] bg-[var(--surface)] p-3.5 text-xs">
                     <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--primary)]">
                       <span className="inline-flex items-center gap-1.5">
                         <MessageSquareText className="h-3.5 w-3.5" aria-hidden="true" />
@@ -126,7 +126,7 @@ export function WhatYouGet() {
                       Concerning replies alert front desk right away.
                     </p>
                   </div>
-                  <div className="rounded-xl border border-[var(--primary)]/20 bg-white p-3.5 text-xs">
+                  <div className="rounded-[8px] border border-[var(--primary)]/25 bg-[var(--surface)] p-3.5 text-xs">
                     <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--primary)]">
                       <span>Recovered revenue</span>
                       <span className="font-mono-num text-[10px] text-[var(--muted)]">Sample</span>
@@ -161,9 +161,9 @@ export function WhatYouGet() {
               </p>
 
               <div className="mt-auto pt-5">
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-white px-3.5 py-3 text-xs">
+                <div className="flex items-center justify-between gap-3 rounded-[8px] border border-[var(--line)] bg-[var(--surface)] px-3.5 py-3 text-xs">
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--primary-soft)] text-[var(--primary)]">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] bg-[var(--primary-soft)] text-[var(--primary)]">
                       <MapPin className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div>
@@ -175,7 +175,7 @@ export function WhatYouGet() {
                       </p>
                     </div>
                   </div>
-                  <span className="font-mono-num shrink-0 rounded-full border border-[var(--line)] bg-[var(--bg)] px-2 py-0.5 text-[10px] font-medium uppercase text-[var(--muted)]">
+                  <span className="chip">
                     Sample
                   </span>
                 </div>
@@ -199,9 +199,9 @@ export function WhatYouGet() {
               </p>
 
               <div className="mt-auto pt-5">
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-white px-3.5 py-3 text-xs">
+                <div className="flex items-center justify-between gap-3 rounded-[8px] border border-[var(--line)] bg-[var(--surface)] px-3.5 py-3 text-xs">
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-amber-200 bg-[var(--offer-soft)] text-[var(--offer)]">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border border-[var(--offer)]/25 bg-[var(--offer-soft)] text-[var(--offer)]">
                       <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div>
@@ -213,7 +213,7 @@ export function WhatYouGet() {
                       </p>
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-full border border-amber-200 bg-[var(--offer-soft)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--offer)]">
+                  <span className="chip warn">
                     Approval gate
                   </span>
                 </div>
@@ -224,9 +224,9 @@ export function WhatYouGet() {
 
         {/* Free with every plan strip */}
         <Reveal delay={0.15}>
-          <div className="mt-6 overflow-hidden rounded-2xl border border-[var(--line)] bg-white">
+          <div className="mt-6 overflow-hidden rounded-[10px] border border-[var(--line)] bg-[var(--surface)]">
             <div className="border-b border-[var(--line)] px-6 py-3">
-              <p className="font-mono-num text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
+              <p className="eyebrow">
                 Included free with every plan
               </p>
             </div>
@@ -234,7 +234,7 @@ export function WhatYouGet() {
               {FREE_ITEMS.map((item) => (
                 <li
                   key={item}
-                  className="flex items-start gap-2.5 bg-white p-5 text-sm font-medium text-[var(--ink)]"
+                  className="flex items-start gap-2.5 bg-[var(--surface)] p-5 text-sm font-medium text-[var(--ink)]"
                 >
                   <Check
                     className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]"

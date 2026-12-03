@@ -35,10 +35,10 @@ export function Promises() {
         <Reveal>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="font-mono-num text-xs font-medium uppercase tracking-widest text-[var(--primary)]">
+              <p className="eyebrow">
                 Our promises
               </p>
-              <h2 className="mt-2 text-3xl font-medium tracking-tight text-[var(--ink)] sm:text-4xl">
+              <h2 className="mt-3 text-3xl font-semibold leading-[1.06] tracking-[-0.025em] text-[var(--ink)] sm:text-4xl">
                 Plain terms written on every invoice.
               </h2>
             </div>
@@ -46,16 +46,16 @@ export function Promises() {
         </Reveal>
 
         <Reveal delay={0.08}>
-          <div className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--line)] sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid gap-px overflow-hidden rounded-[10px] border border-[var(--line)] bg-[var(--line)] sm:grid-cols-2 lg:grid-cols-4">
             {PROMISES.map((item) => {
               const Icon = item.icon;
               return (
                 <div
                   key={item.title}
-                  className="bg-white p-6 sm:p-7 transition-colors hover:bg-[var(--bg)]"
+                  className="bg-[var(--surface)] p-6 sm:p-7 transition-colors hover:bg-[var(--bg)]"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--bg)] text-[var(--primary)]">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-[4px] border border-[var(--line)] bg-[var(--bg)] text-[var(--primary)]">
                       <Icon className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <span className="font-mono-num text-xs font-medium text-[var(--muted)]">

@@ -1,7 +1,9 @@
 import { Navbar } from '@/components/sections/Navbar';
 import { Hero } from '@/components/sections/Hero';
 import { Problem } from '@/components/sections/Problem';
-import { ClinicWalkthrough } from '@/components/sections/ClinicWalkthrough';
+import { LiveDemo } from '@/components/sections/LiveDemo';
+import { PatientLoop } from '@/components/sections/PatientLoop';
+import { ScrollRail } from '@/components/ui/ScrollRail';
 import { WhatYouGet } from '@/components/sections/WhatYouGet';
 import { PricingSection } from '@/components/sections/Pricing';
 import { Promises } from '@/components/sections/Promises';
@@ -14,11 +16,13 @@ import { Footer } from '@/components/sections/Footer';
 export default function Home() {
   return (
     <>
+      <ScrollRail />
       <Navbar />
       <main id="main-content" tabIndex={-1}>
         <Hero />
         <Problem />
-        <ClinicWalkthrough />
+        <LiveDemo />
+        <PatientLoop />
         <WhatYouGet />
         <PricingSection />
         <Promises />

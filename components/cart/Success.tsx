@@ -50,7 +50,7 @@ export function Success({ mode, email, reference, onClose }: SuccessProps) {
         .
       </p>
 
-      <div className="mt-6 rounded-2xl border border-[var(--line)] bg-white/75 p-5 text-left">
+      <div className="mt-6 rounded-[10px] border border-[var(--line)] bg-[var(--bg)] p-5 text-left">
         <p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">
           What happens next
         </p>

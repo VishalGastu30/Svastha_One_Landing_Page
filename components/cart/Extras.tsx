@@ -21,7 +21,7 @@ export function Extras({ extras, onChange }: ExtrasProps) {
   const totalCount = extras.doctors + extras.staff + extras.storagePacks;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white">
+    <div className="overflow-hidden rounded-[10px] border border-[var(--line)] bg-[var(--surface)]">
       <button
         type="button"
         aria-expanded={open}
@@ -34,7 +34,7 @@ export function Extras({ extras, onChange }: ExtrasProps) {
             Need higher clinic limits? Add extra capacity
           </span>
           {totalCount > 0 && (
-            <span className="rounded-full bg-[var(--primary-soft)] px-2.5 py-0.5 font-mono-num text-xs font-semibold text-[var(--primary)]">
+            <span className="rounded-[4px] bg-[var(--primary-soft)] px-2.5 py-0.5 font-mono-num text-xs font-semibold text-[var(--primary)]">
               {totalCount} selected
             </span>
           )}

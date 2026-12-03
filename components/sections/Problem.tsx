@@ -41,14 +41,14 @@ export function Problem() {
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5 lg:sticky lg:top-28 lg:self-start">
             <Reveal>
-              <p className="font-mono-num text-xs font-medium uppercase tracking-widest text-[var(--primary)]">
+              <p className="eyebrow">
                 Sound familiar?
               </p>
-              <h2 className="mt-3 text-3xl font-medium leading-[1.1] tracking-tight text-[var(--ink)] sm:text-4xl lg:text-[42px]">
+              <h2 className="mt-3 text-3xl font-semibold leading-[1.05] tracking-[-0.025em] text-[var(--ink)] sm:text-4xl lg:text-[clamp(2.4rem,4vw,3.4rem)]">
                 You became a dentist to treat patients,{' '}
-                <em className="italic font-normal text-[var(--primary)]">
+                <span className="text-[var(--primary)]">
                   not to chase them.
-                </em>
+                </span>
               </h2>
               <a
                 href="#walkthrough"
@@ -65,7 +65,7 @@ export function Problem() {
               {FRICTION_POINTS.map((item) => (
                 <Reveal key={item.code}>
                   <div className="flex gap-5 py-6 sm:gap-7 sm:py-7">
-                    <span className="font-mono-num pt-1 text-xs font-semibold text-[var(--primary)]">
+                    <span className="font-serif-display pt-0.5 text-[32px] font-semibold leading-none tracking-[-0.03em] text-[var(--primary)]">
                       {item.code}
                     </span>
                     <div>
@@ -106,7 +106,7 @@ export function Problem() {
               </ul>
             </div>
 
-            <div className="border-t border-[var(--line)] bg-white p-6 sm:p-8 md:border-t-0 md:border-l">
+            <div className="border-t border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8 md:border-t-0 md:border-l">
               <p className="font-mono-num text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
                 With Svastha One
               </p>

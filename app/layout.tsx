@@ -1,24 +1,34 @@
 import type { Metadata, Viewport } from 'next';
-import { DM_Sans, JetBrains_Mono, Newsreader } from 'next/font/google';
+import localFont from 'next/font/local';
 import { Analytics } from '@vercel/analytics/react';
 import { FAQ_ITEMS } from '@/lib/faq';
 import './globals.css';
 
-const newsreader = Newsreader({
-  subsets: ['latin'],
-  style: ['normal', 'italic'],
+// Same self-hosted families as the Svastha One app, so the site and the product read as one.
+const display = localFont({
+  src: [
+    { path: './fonts/FamiljenGrotesk-500.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/FamiljenGrotesk-600.woff2', weight: '600', style: 'normal' },
+    { path: './fonts/FamiljenGrotesk-700.woff2', weight: '700', style: 'normal' },
+  ],
   variable: '--font-serif',
   display: 'swap',
 });
 
-const dmSans = DM_Sans({
-  subsets: ['latin'],
+const body = localFont({
+  src: [
+    { path: './fonts/AtkinsonHyperlegible-400.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/AtkinsonHyperlegible-700.woff2', weight: '700', style: 'normal' },
+  ],
   variable: '--font-sans',
   display: 'swap',
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
+const mono = localFont({
+  src: [
+    { path: './fonts/IBMPlexMono-400.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/IBMPlexMono-500.woff2', weight: '500', style: 'normal' },
+  ],
   variable: '--font-mono',
   display: 'swap',
 });
@@ -66,7 +76,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#FAF9F6',
+  themeColor: '#EBF0F1',
   colorScheme: 'light',
   width: 'device-width',
   initialScale: 1,
@@ -125,7 +135,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${newsreader.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
+      className={`${display.variable} ${body.variable} ${mono.variable}`}
     >
       <body className="min-h-screen bg-[var(--bg)] text-[var(--ink)] antialiased">
         <a

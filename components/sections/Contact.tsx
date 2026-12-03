@@ -96,12 +96,12 @@ export function Contact() {
     >
       <Reveal>
         <div className="max-w-2xl">
-          <p className="font-mono-num text-xs font-medium uppercase tracking-widest text-[var(--primary)]">
+          <p className="eyebrow">
             Talk to us
           </p>
           <h2
             id="contact-heading"
-            className="mt-2.5 text-3xl font-medium tracking-tight text-[var(--ink)] sm:text-4xl lg:text-[42px]"
+            className="mt-3 text-3xl font-semibold leading-[1.06] tracking-[-0.025em] text-[var(--ink)] sm:text-4xl lg:text-[42px]"
           >
             Questions before you pick a plan?
           </h2>
@@ -122,7 +122,7 @@ export function Contact() {
                 onClose={() => setSubmitStatus('idle')}
               />
             ) : (
-              <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+              <form onSubmit={handleSubmit(onSubmit)} noValidate aria-labelledby="contact-heading" className="space-y-4">
                 <input
                   type="text"
                   name="__hp_contact"
@@ -135,7 +135,7 @@ export function Contact() {
                 {errorMsg && (
                   <div
                     role="alert"
-                    className="rounded-xl border border-[var(--error)]/30 bg-red-50 px-4 py-3 text-sm font-medium text-[var(--error)]"
+                    className="rounded-[6px] border border-[var(--error)]/30 bg-[var(--error-soft)] px-4 py-3 text-sm font-medium text-[var(--error)]"
                   >
                     {errorMsg}
                   </div>
@@ -210,6 +210,9 @@ export function Contact() {
                       id="contact-email"
                       type="email"
                       autoComplete="email"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
                       aria-required="true"
                       aria-invalid={!!errors.email}
                       aria-describedby={errors.email ? 'contact-email-error' : undefined}
@@ -333,7 +336,7 @@ export function Contact() {
         </Reveal>
 
         <Reveal delay={0.08} className="lg:col-span-5">
-          <div className="space-y-6 rounded-2xl border border-[var(--line)] bg-white p-6 sm:p-8">
+          <div className="space-y-6 rounded-[10px] border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8">
             <div>
               <h3 className="text-lg font-bold text-[var(--ink)]">
                 Direct ways to reach us
@@ -440,9 +443,9 @@ function ContactField({
 }
 
 function contactInputCls(hasError: boolean) {
-  return `w-full min-h-[46px] rounded-xl border bg-[var(--bg)]/50 px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus-visible:outline-2 focus-visible:outline-[var(--primary)] focus-visible:outline-offset-1 font-[inherit] transition-colors ${
+  return `w-full min-h-[46px] rounded-[4px] border bg-[var(--bg)]/50 px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus-visible:outline-2 focus-visible:outline-[var(--primary)] focus-visible:outline-offset-1 font-[inherit] transition-colors ${
     hasError
-      ? 'border-[var(--error)] bg-red-50/40'
-      : 'border-[var(--line)] hover:border-[#CFCBC2]'
+      ? 'border-[var(--error)] bg-[var(--error-soft)]/50'
+      : 'border-[var(--line-strong)]/60 hover:border-[var(--line-strong)]'
   }`;
 }

@@ -137,9 +137,9 @@ export function CheckoutModal({
       aria-labelledby="checkout-dialog-title"
       onClose={onClose}
       {...({ closedby: 'any' } as Record<string, string>)}
-      className="w-[min(96vw,560px)] rounded-[24px]"
+      className="w-[min(96vw,560px)] rounded-[10px]"
     >
-      <div className="max-h-[90dvh] overflow-y-auto rounded-2xl border border-[var(--line)] bg-white p-6 shadow-2xl sm:p-7">
+      <div className="max-h-[90dvh] overflow-y-auto rounded-[10px] border border-[var(--line-strong)] bg-[var(--surface)] p-6 shadow-2xl sm:p-7">
         {submitStatus === 'success' ? (
           <Success
             mode="checkout"
@@ -154,7 +154,7 @@ export function CheckoutModal({
               <div>
                 <h1
                   id="checkout-dialog-title"
-                  className="text-xl font-extrabold text-[var(--ink)]"
+                  className="text-xl font-semibold text-[var(--ink)] sm:text-2xl"
                 >
                   Request this plan
                 </h1>
@@ -166,20 +166,20 @@ export function CheckoutModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close checkout"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--ink-2)] hover:bg-white/80 hover:text-[var(--ink)] cursor-pointer"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[var(--line)] bg-[var(--surface)] text-[var(--ink-2)] hover:border-[var(--ink)] hover:text-[var(--ink)] cursor-pointer"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
             {/* Plan recap */}
-            <div className="mt-5 rounded-2xl border border-[var(--line)] bg-white/70 p-4 text-sm">
-              <p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">
+            <div className="mt-5 rounded-[8px] border border-[var(--line)] bg-[var(--bg)] p-4 text-sm">
+              <p className="font-mono-num text-[11px] font-medium uppercase tracking-wider text-[var(--muted)]">
                 Your plan ({lineCount} branch{lineCount !== 1 ? 'es' : ''} · {cart.cycle})
               </p>
               <div className="mt-2.5 flex items-baseline justify-between">
                 <span className="text-[var(--ink-2)]">Total (incl. GST)</span>
-                <span className="tabular-nums text-lg font-extrabold text-[var(--ink)]">
+                <span className="tabular-nums text-lg font-bold text-[var(--ink)]">
                   {formatINR(result.firstInvoiceTotal)}
                 </span>
               </div>
@@ -197,7 +197,7 @@ export function CheckoutModal({
             {errorMsg && (
               <div
                 role="alert"
-                className="mt-4 rounded-xl border border-[var(--error)]/30 bg-red-50 px-4 py-3 text-sm font-medium text-[var(--error)]"
+                className="mt-4 rounded-[6px] border border-[var(--error)]/30 bg-[var(--error-soft)] px-4 py-3 text-sm font-medium text-[var(--error)]"
               >
                 {errorMsg}
               </div>
@@ -289,6 +289,9 @@ export function CheckoutModal({
                     id="checkout-email"
                     type="email"
                     autoComplete="email"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
                     aria-required="true"
                     aria-describedby={errors.email ? 'checkout-email-error' : undefined}
                     aria-invalid={!!errors.email}
@@ -345,7 +348,12 @@ export function CheckoutModal({
                   >
                     I agree that Svastha One may contact me about this request and
                     store these details.{' '}
-                    <a href="/privacy" target="_blank" className="underline underline-offset-4 hover:text-[var(--primary)]">
+                    <a
+                      href="/privacy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline underline-offset-4 hover:text-[var(--primary)]"
+                    >
                       See Privacy.
                     </a>
                   </label>
@@ -425,9 +433,9 @@ function Field({
 }
 
 function inputCls(hasError: boolean) {
-  return `w-full min-h-[46px] rounded-xl border bg-white px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus-visible:outline-2 focus-visible:outline-[var(--primary)] focus-visible:outline-offset-1 font-[inherit] transition-colors ${
+  return `w-full min-h-[46px] rounded-[4px] border bg-[var(--surface)] px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus-visible:outline-2 focus-visible:outline-[var(--primary)] focus-visible:outline-offset-1 font-[inherit] transition-colors ${
     hasError
-      ? 'border-[var(--error)] bg-red-50/40'
-      : 'border-[var(--line)] hover:border-[#CFCBC2]'
+      ? 'border-[var(--error)] bg-[var(--error-soft)]/50'
+      : 'border-[var(--line-strong)]/60 hover:border-[var(--line-strong)]'
   }`;
 }

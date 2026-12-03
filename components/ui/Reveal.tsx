@@ -16,7 +16,7 @@ const VARIANTS: Record<
   Direction,
   { initial: Record<string, number>; animate: Record<string, number> }
 > = {
-  up:    { initial: { opacity: 0, y: 18 },  animate: { opacity: 1, y: 0 } },
+  up:    { initial: { opacity: 0, y: 28 },  animate: { opacity: 1, y: 0 } },
   left:  { initial: { opacity: 0, x: -20 }, animate: { opacity: 1, x: 0 } },
   right: { initial: { opacity: 0, x: 20 },  animate: { opacity: 1, x: 0 } },
 };
@@ -39,7 +39,7 @@ export function Reveal({
       initial={v.initial}
       whileInView={v.animate}
       viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.48, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}

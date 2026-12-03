@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Info, Lock } from 'lucide-react';
+import { ArrowRight, Check, Copy, Info, Lock } from 'lucide-react';
 import type { CartResult } from '@/lib/pricing';
 import { FOUNDING } from '@/lib/pricing.config';
 import { formatINR } from '@/lib/format';
@@ -55,6 +55,7 @@ export function Summary({
   spotsLeft,
 }: SummaryProps) {
   const [dateLabel, setDateLabel] = useState('');
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     setDateLabel(
@@ -65,6 +66,17 @@ export function Summary({
       })
     );
   }, []);
+
+  const copyPlanLink = async () => {
+    try {
+      const url = `${window.location.origin}${window.location.pathname}${window.location.search}#pricing`;
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard unavailable */
+    }
+  };
 
   const {
     recurringLines,
@@ -83,7 +95,7 @@ export function Summary({
   } = result;
 
   return (
-    <div className="sticky top-24 overflow-hidden rounded-2xl border border-[var(--line)] bg-white shadow-[0_10px_30px_rgba(20,25,23,0.06)]">
+    <div className="sticky top-24 overflow-hidden rounded-[10px] border border-[var(--line)] bg-[var(--surface)] shadow-[0_10px_30px_rgba(14,30,39,0.06)]">
       {/* Header Band */}
       <div className="flex items-center justify-between border-b border-[var(--line)] bg-[var(--surface-muted)] px-6 py-4">
         <div>
@@ -94,12 +106,23 @@ export function Summary({
             {dateLabel}
           </p>
         </div>
-        <a
-          href="#pricing"
-          className="text-xs font-medium text-[var(--ink-2)] underline underline-offset-4 hover:text-[var(--primary)]"
+        <button
+          type="button"
+          onClick={copyPlanLink}
+          className="inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--line-strong)]/60 bg-[var(--surface)] px-2.5 py-1.5 font-mono-num text-[11px] font-medium text-[var(--ink-2)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)] cursor-pointer"
         >
-          Edit on left
-        </a>
+          {copied ? (
+            <>
+              <Check className="h-3 w-3 text-[var(--success)]" aria-hidden="true" />
+              <span className="text-[var(--success)]">Copied link</span>
+            </>
+          ) : (
+            <>
+              <Copy className="h-3 w-3" aria-hidden="true" />
+              <span>Share link</span>
+            </>
+          )}
+        </button>
       </div>
 
       {/* Body */}
@@ -191,7 +214,7 @@ export function Summary({
         )}
 
         {/* Prominent First Invoice Callout */}
-        <div className="mt-4 rounded-xl border border-[var(--primary)]/20 bg-[var(--primary-soft)] p-4">
+        <div className="mt-4 rounded-[8px] border border-[var(--primary)]/25 bg-[var(--primary-soft)] p-4">
           <div className="flex items-baseline justify-between gap-2">
             <div>
               <p className="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-[var(--primary)]">
@@ -214,7 +237,7 @@ export function Summary({
           <motion.div
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mt-3 rounded-xl border border-[var(--offer)]/20 bg-[var(--offer-soft)] px-3.5 py-2.5"
+            className="mt-3 rounded-[8px] border border-[var(--offer)]/25 bg-[var(--offer-soft)] px-3.5 py-2.5"
           >
             <p className="text-xs font-bold text-[var(--offer)]">
               Founding offer — save{' '}
@@ -227,7 +250,7 @@ export function Summary({
         )}
 
         {yearlySavings !== null && yearlySavings > 0 && (
-          <div className="mt-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800">
+          <div className="mt-2.5 rounded-[8px] border border-[var(--success)]/25 bg-[var(--success-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--success)]">
             Yearly saving:{' '}
             <span className="tabular-nums">{formatINR(yearlySavings)}</span>
           </div>

@@ -150,10 +150,10 @@ export function PlanPicker({
                   return (
                     <label
                       key={planId}
-                      className={`relative flex cursor-pointer flex-col rounded-2xl border p-5 transition-all duration-150 ${
+                      className={`relative flex cursor-pointer flex-col rounded-[10px] border p-5 transition-all duration-150 ${
                         isSelected
-                          ? 'border-[1.5px] border-[var(--primary)] bg-[var(--primary-soft)]/45 shadow-xs'
-                          : 'border-[var(--line)] bg-white hover:border-[#CFCBC2]'
+                          ? 'border-[1.5px] border-[var(--primary)] bg-[var(--primary-soft)]/50 shadow-xs'
+                          : 'border-[var(--line)] bg-[var(--surface)] hover:border-[var(--line-strong)]'
                       }`}
                     >
                       <input
@@ -172,7 +172,7 @@ export function PlanPicker({
                             className={`flex h-5 w-5 items-center justify-center rounded-full border transition-colors ${
                               isSelected
                                 ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
-                                : 'border-[#CFCBC2] bg-white'
+                                : 'border-[var(--line-strong)] bg-[var(--surface)]'
                             }`}
                           >
                             {isSelected && <Check className="h-3.5 w-3.5" />}
@@ -229,14 +229,14 @@ export function PlanPicker({
         aria-labelledby="comparison-dialog-title"
         onClose={() => setDrawerOpen(false)}
         {...({ closedby: 'any' } as Record<string, string>)}
-        className="w-[min(94vw,760px)] rounded-2xl"
+        className="w-[min(94vw,760px)] rounded-[10px]"
       >
-        <div className="max-h-[85dvh] overflow-y-auto rounded-2xl border border-[var(--line)] bg-white p-6 shadow-2xl sm:p-8">
+        <div className="max-h-[85dvh] overflow-y-auto rounded-[10px] border border-[var(--line-strong)] bg-[var(--surface)] p-6 shadow-2xl sm:p-8">
           <div className="flex items-start justify-between gap-4 border-b border-[var(--line)] pb-4">
             <div>
               <h1
                 id="comparison-dialog-title"
-                className="text-2xl font-medium text-[var(--ink)] sm:text-3xl"
+                className="text-2xl font-semibold text-[var(--ink)] sm:text-3xl"
               >
                 Core vs Retain — Everything included
               </h1>
@@ -248,7 +248,7 @@ export function PlanPicker({
               type="button"
               onClick={() => setDrawerOpen(false)}
               aria-label="Close comparison"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] text-[var(--ink-2)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)] cursor-pointer"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[var(--line)] bg-[var(--surface)] text-[var(--ink-2)] hover:border-[var(--ink)] hover:text-[var(--ink)] cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>

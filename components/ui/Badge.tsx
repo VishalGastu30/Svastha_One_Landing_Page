@@ -15,7 +15,7 @@ export function Badge({ tone = 'primary', children, className = '' }: BadgeProps
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tracking-wide ${tones} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-[4px] px-2.5 py-1 font-mono-num text-[11px] font-medium uppercase tracking-[0.04em] ${tones} ${className}`}
     >
       {children}
     </span>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { track } from '@vercel/analytics';
 import { LIMITS, isFoundingAvailable, getFoundingSpotsLeft } from '@/lib/pricing.config';
 import { computeCart, type CartInput, type PlanId, type CartResult } from '@/lib/pricing';
@@ -74,6 +74,8 @@ export function PricingSection() {
   );
   const [modalOpen, setModalOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [showStickyBar, setShowStickyBar] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const fromURL = loadCartFromURL();
@@ -85,6 +87,17 @@ export function PricingSection() {
   }, [foundingAvailable]);
 
   useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setShowStickyBar(entry.isIntersecting),
+      { threshold: 0.05 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
     if (!mounted) return;
     setResult(computeCart(cart, foundingAvailable));
     saveCartToSession(cart);
@@ -93,7 +106,8 @@ export function PricingSection() {
     params.set('p', cart.branches.join(','));
     params.set('c', cart.cycle);
     if (cart.discoverCount > 0) params.set('d', String(cart.discoverCount));
-    window.history.replaceState(null, '', `?${params.toString()}`);
+    const nextUrl = `${window.location.pathname}?${params.toString()}${window.location.hash}`;
+    window.history.replaceState(null, '', nextUrl);
   }, [cart, mounted, foundingAvailable]);
 
   const updateCart = useCallback((patch: Partial<CartInput>) => {
@@ -176,18 +190,19 @@ export function PricingSection() {
 
   return (
     <section
+      ref={sectionRef}
       id="pricing"
       className="scroll-mt-20 border-t border-[var(--line)] py-16 sm:py-24 lg:py-28"
     >
       <div className="mx-auto max-w-[1320px] px-[clamp(1rem,4vw,3rem)]">
         <Reveal>
           <div className="max-w-2xl">
-            <p className="font-mono-num text-xs font-medium uppercase tracking-widest text-[var(--primary)]">
+            <p className="eyebrow">
               Transparent pricing · GST shown upfront
             </p>
-            <h2 className="mt-2.5 text-3xl font-medium tracking-tight text-[var(--ink)] sm:text-4xl lg:text-[42px]">
+            <h2 className="mt-3 text-3xl font-semibold leading-[1.06] tracking-[-0.025em] text-[var(--ink)] sm:text-4xl lg:text-[42px]">
               Build your{' '}
-              <em className="italic font-normal text-[var(--primary)]">clinic plan.</em>
+              <span className="text-[var(--primary)]">clinic plan.</span>
             </h2>
             <p className="mt-3 text-base text-[var(--ink-2)] sm:text-lg">
               Pick your plan, add what you need, and see your exact estimate
@@ -199,7 +214,7 @@ export function PricingSection() {
         {/* Founding offer banner */}
         {foundingAvailable && (
           <Reveal delay={0.05}>
-            <div className="mt-6 rounded-2xl border border-[var(--offer)]/25 bg-[var(--offer-soft)] px-5 py-4 sm:flex sm:items-center sm:justify-between sm:gap-4">
+            <div className="mt-6 rounded-[10px] border border-[var(--offer)]/30 bg-[var(--offer-soft)] px-5 py-4 sm:flex sm:items-center sm:justify-between sm:gap-4">
               <div>
                 <p className="text-sm font-bold text-[var(--offer)]">
                   Founding clinic offer —{' '}
@@ -208,17 +223,17 @@ export function PricingSection() {
                   </span>{' '}
                   spots left
                 </p>
-                <p className="mt-0.5 text-xs text-[var(--offer)]/85">
+                <p className="mt-0.5 text-xs text-[var(--offer)]/90">
                   First 10 clinics lock a lower price on Branch 1 for 12 months.
                   Spots are confirmed when we reply.
                 </p>
               </div>
               <button
                 type="button"
-                className={`mt-3 sm:mt-0 inline-flex shrink-0 min-h-[40px] items-center rounded-xl border px-4 py-2 text-sm font-semibold cursor-pointer transition-colors ${
+                className={`mt-3 sm:mt-0 inline-flex shrink-0 min-h-[40px] items-center rounded-[4px] border px-4 py-2 text-sm font-semibold cursor-pointer transition-colors ${
                   cart.founding
                     ? 'border-[var(--offer)] bg-[var(--offer)] text-white'
-                    : 'border-[var(--offer)]/35 bg-white text-[var(--offer)] hover:bg-amber-50'
+                    : 'border-[var(--offer)]/45 bg-[var(--surface)] text-[var(--offer)] hover:bg-[var(--surface-muted)]'
                 }`}
                 onClick={() => updateCart({ founding: !cart.founding })}
                 aria-pressed={cart.founding}
@@ -233,7 +248,7 @@ export function PricingSection() {
           {/* Left Configurator */}
           <div className="space-y-6 lg:col-span-7">
             {/* Unified Practice & Billing Card */}
-            <div className="divide-y divide-[var(--line)] rounded-2xl border border-[var(--line)] bg-white">
+            <div className="divide-y divide-[var(--line)] rounded-[10px] border border-[var(--line)] bg-[var(--surface)]">
               <div className="p-5 sm:p-6">
                 <BranchStepper
                   count={cart.branches.length}
@@ -291,30 +306,32 @@ export function PricingSection() {
         )}
       </div>
 
-      {/* Mobile sticky bottom bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-[var(--line)] bg-[var(--bg)]/95 backdrop-blur-md px-4 py-3 lg:hidden">
-        <div className="mx-auto flex max-w-lg items-center justify-between gap-4">
-          <div>
-            <p className="text-xs font-medium text-[var(--muted)]">
-              {cart.cycle === 'yearly' ? 'Per year (incl. GST)' : 'Per month (incl. GST)'}
-            </p>
-            <p className="tabular-nums text-lg font-bold text-[var(--ink)]">
-              {result.recurringTotal.toLocaleString('en-IN', {
-                style: 'currency',
-                currency: 'INR',
-                maximumFractionDigits: 0,
-              })}
-            </p>
+      {/* Mobile sticky bottom bar (visible while #pricing is in view) */}
+      {showStickyBar && (
+        <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-[var(--line)] bg-[var(--surface)]/95 backdrop-blur-md px-4 py-3 shadow-[0_-6px_24px_rgba(14,30,39,0.08)] lg:hidden">
+          <div className="mx-auto flex max-w-lg items-center justify-between gap-4">
+            <div>
+              <p className="text-xs font-medium text-[var(--muted)]">
+                {cart.cycle === 'yearly' ? 'Per year (incl. GST)' : 'Per month (incl. GST)'}
+              </p>
+              <p className="tabular-nums text-lg font-bold text-[var(--ink)]">
+                {result.recurringTotal.toLocaleString('en-IN', {
+                  style: 'currency',
+                  currency: 'INR',
+                  maximumFractionDigits: 0,
+                })}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleCheckout}
+              className="inline-flex min-h-[44px] items-center rounded-[4px] bg-[var(--primary)] px-5 py-2.5 text-sm font-bold text-white hover:bg-[var(--primary-hover)] active:scale-[0.99] cursor-pointer"
+            >
+              Send my plan
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={handleCheckout}
-            className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--primary)] px-5 py-2.5 text-sm font-semibold text-white active:scale-[0.99] cursor-pointer"
-          >
-            Send my plan
-          </button>
         </div>
-      </div>
+      )}
 
       <CheckoutModal
         isOpen={modalOpen}

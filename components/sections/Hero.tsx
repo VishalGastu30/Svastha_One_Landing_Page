@@ -1,311 +1,251 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import {
-  ArrowRight,
-  Calendar,
-  CheckCircle2,
-  MessageCircle,
-  PhoneCall,
-  Repeat,
-} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { ArrowRight, CalendarCheck2, LayoutDashboard, MessageCircle, Pause, Phone, Play, RotateCcw, Stethoscope } from 'lucide-react';
 import { NeuButton } from '@/components/ui/NeuButton';
+import { CountUp } from '@/components/ui/CountUp';
+import { AppFrame } from '@/components/demo/AppFrame';
+import { QueueBoard, type QueuePatient } from '@/components/demo/QueueBoard';
 
-const LIVE_ACTIVITIES = [
-  'Confirmed Root Canal Visit 2 for tomorrow 10:30 AM',
-  'Queued 6-month cleaning recall reminders',
-  'Recorded GST Bill #408 · ₹1,400',
-  'Flagged unconfirmed visits for morning Call Today list',
+const START: QueuePatient[] = [
+  { id: 'asha', name: 'Asha M.', time: '10:30', reason: 'Root canal', sitting: 'Sitting 2 of 3', status: 'booked' },
+  { id: 'ravi', name: 'Ravi S.', time: '11:00', reason: 'Check-up', status: 'booked' },
+  { id: 'dev', name: 'Dev P.', time: '11:15', reason: '6-month cleaning', status: 'arrived' },
+  { id: 'lata', name: 'Lata N.', time: '09:45', reason: 'Filling', status: 'done' },
 ];
 
-const HERO_TABS = [
-  { id: 'queue', label: 'Front Desk Queue', icon: Calendar },
-  { id: 'recalls', label: 'Follow-Up & Recalls', icon: Repeat },
-  { id: 'whatsapp', label: 'WhatsApp Desk', icon: MessageCircle },
-] as const;
+const NEXT: Record<QueuePatient['status'], QueuePatient['status']> = {
+  booked: 'arrived',
+  arrived: 'in_consult',
+  in_consult: 'done',
+  done: 'done',
+};
 
-type HeroTabId = (typeof HERO_TABS)[number]['id'];
+/** Order the hero loop moves people, with the message the clinic sends at each step. */
+const SCRIPT: { id: string; note: string }[] = [
+  { id: 'dev', note: 'Dev P. is in consult. Ravi gets a “you are next” message.' },
+  { id: 'asha', note: 'Asha M. arrived. Front desk sees her instantly.' },
+  { id: 'dev', note: 'Dev P. done. 6-month recall booked automatically.' },
+  { id: 'asha', note: 'Asha M. is in consult.' },
+  { id: 'asha', note: 'Reminder queued: root canal sitting 3, Monday 10:30.' },
+  { id: 'ravi', note: 'Ravi S. arrived. Next in line.' },
+];
 
-const HERO_FACTS = [
-  { title: 'Flat monthly fee', sub: 'One predictable price per branch' },
-  { title: '0% commission', sub: 'Never a cut per patient' },
-  { title: '~3,000 patients moved', sub: 'Data migration included free' },
-  { title: '14-day free trial', sub: 'Test first with sample data' },
+const FACTS = [
+  { value: 0, suffix: '%', title: 'commission', sub: 'Never a cut per patient' },
+  { value: 14, suffix: ' days', title: 'free trial', sub: 'Try it with sample data first' },
+  { value: 3000, prefix: '~', title: 'patients moved', sub: 'Data migration is free' },
+  { value: 1000, title: 'WhatsApp messages / mo', sub: 'Included in the flat fee' },
 ];
 
 export function Hero() {
-  const reducedMotion = useReducedMotion();
-  const [activityIdx, setActivityIdx] = useState(0);
-  const [activeTab, setActiveTab] = useState<HeroTabId>('queue');
+  const reduced = useReducedMotion();
+  const frameRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(frameRef, { amount: 0.3 });
+  const [queue, setQueue] = useState(START);
+  const [step, setStep] = useState(-1);
+  const [paused, setPaused] = useState(false);
+
+  // Scroll-linked: the frame starts tilted back and settles flat as it reaches the viewport.
+  const { scrollYProgress } = useScroll({ target: frameRef, offset: ['start 95%', 'start 35%'] });
+  const rotateX = useTransform(scrollYProgress, [0, 1], [reduced ? 0 : 14, 0]);
+  const scale = useTransform(scrollYProgress, [0, 1], [reduced ? 1 : 0.94, 1]);
+  const toastY = useTransform(scrollYProgress, [0, 1], [reduced ? 0 : 40, 0]);
 
   useEffect(() => {
-    if (reducedMotion) return;
-    const timer = window.setInterval(() => {
-      setActivityIdx((prev) => (prev + 1) % LIVE_ACTIVITIES.length);
-    }, 3500);
-    return () => window.clearInterval(timer);
-  }, [reducedMotion]);
+    if (reduced || !inView || paused) return;
+    const t = window.setTimeout(() => {
+      if (step + 1 >= SCRIPT.length) {
+        setQueue(START);
+        setStep(-1);
+        return;
+      }
+      const s = SCRIPT[step + 1];
+      setQueue((q) => q.map((p) => (p.id === s.id ? { ...p, status: NEXT[p.status] } : p)));
+      setStep(step + 1);
+    }, step === -1 ? 1400 : step + 1 >= SCRIPT.length ? 2600 : 2300);
+    return () => window.clearTimeout(t);
+  }, [step, inView, reduced, paused]);
+
+  const replayHero = () => {
+    setQueue(START);
+    setStep(-1);
+    setPaused(false);
+  };
+
+  const note = step >= 0 ? SCRIPT[step].note : 'Today’s queue is ready.';
+  const highlight = step >= 0 ? SCRIPT[step].id : null;
 
   return (
-    <section
-      aria-labelledby="hero-heading"
-      className="pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24"
-    >
-      <div className="mx-auto max-w-[1320px] px-[clamp(1rem,4vw,3rem)]">
-        {/* Centered Editorial Header (Heidi + Lassie inspired) */}
-        <div className="mx-auto max-w-3xl text-center">
-          <p className="font-mono-num inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white px-3.5 py-1 text-[11px] font-medium uppercase tracking-widest text-[var(--primary)]">
-            For dental clinics in India · Flat fee per branch
-          </p>
+    <section aria-labelledby="hero-heading" className="relative overflow-hidden pt-12 sm:pt-16 lg:pt-20">
+      <div aria-hidden="true" className="hairline-grid pointer-events-none absolute inset-x-0 top-0 h-[560px] opacity-80 [mask-image:linear-gradient(to_bottom,black,transparent)]" />
 
-          <h1
-            id="hero-heading"
-            className="mt-6 text-[clamp(2.65rem,5.4vw,4.75rem)] font-medium leading-[1.03] tracking-[-0.025em] text-[var(--ink)]"
+      <div className="relative mx-auto max-w-[1320px] px-[clamp(1rem,4vw,3rem)]">
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-8">
+            <motion.p
+              initial={reduced ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              className="eyebrow inline-flex items-center gap-2.5 border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2"
+            >
+              <span className="relative inline-flex h-2 w-2 text-[var(--success)] pulse-ring">
+                <span className="h-2 w-2 rounded-full bg-[var(--success)]" />
+              </span>
+              For dental clinics in India · Flat fee per branch
+            </motion.p>
+
+            <h1
+              id="hero-heading"
+              className="mt-6 text-[clamp(2.7rem,6.6vw,5.6rem)] font-semibold leading-[0.98] tracking-[-0.035em] text-[var(--ink)]"
+            >
+              {['Stop losing patients'].map((line) => (
+                <motion.span
+                  key={line}
+                  initial={reduced ? false : { opacity: 0, y: 28 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.7, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                  className="block"
+                >
+                  {line}
+                </motion.span>
+              ))}
+              <motion.span
+                initial={reduced ? false : { opacity: 0, y: 28 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                className="block text-[var(--primary)]"
+              >
+                between visits.
+              </motion.span>
+            </h1>
+          </div>
+
+          <motion.div
+            initial={reduced ? false : { opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-4"
           >
-            Stop losing patients{' '}
-            <em className="italic font-normal text-[var(--primary)]">
-              between visits.
-            </em>
-          </h1>
-
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[var(--ink-2)] sm:text-lg">
-            Svastha One is the front desk for your clinic: booking, patient
-            records, billing, and WhatsApp follow-ups in one calm workspace. We
-            set it up and move your data for free.
-          </p>
-
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <a href="#pricing" className="w-full sm:w-auto">
-              <NeuButton size="lg" className="w-full sm:w-auto">
-                <span>Build your plan</span>
+            <p className="text-base leading-relaxed text-[var(--ink-2)] sm:text-lg">
+              Svastha One is the front desk for your clinic: booking, patient records, billing and WhatsApp follow-ups
+              in one calm workspace. We set it up and move your data for free.
+            </p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row lg:flex-col">
+              <NeuButton href="#demo" size="lg" className="w-full whitespace-nowrap sm:w-auto lg:w-full">
+                <span>Try the live demo</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </NeuButton>
-            </a>
-            <a href="#contact" className="w-full sm:w-auto">
-              <NeuButton variant="ghost" size="lg" className="w-full sm:w-auto">
-                Talk to us
+              <NeuButton href="#pricing" variant="ghost" size="lg" className="w-full whitespace-nowrap sm:w-auto lg:w-full">
+                Build your plan
               </NeuButton>
-            </a>
-          </div>
-
-          {/* Lassie-inspired subtle live activity ticker */}
-          <div
-            aria-live="polite"
-            className="mt-6 inline-flex h-7 items-center justify-center gap-2 overflow-hidden text-xs text-[var(--muted)]"
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--primary)]" aria-hidden="true" />
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={activityIdx}
-                initial={reducedMotion ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reducedMotion ? undefined : { opacity: 0, y: -8 }}
-                transition={{ duration: 0.25 }}
-                className="font-medium text-[var(--ink-2)]"
-              >
-                {LIVE_ACTIVITIES[activityIdx]}
-              </motion.span>
-            </AnimatePresence>
-            <span className="rounded bg-[var(--surface-muted)] px-1.5 py-0.5 font-mono-num text-[10px] uppercase text-[var(--muted)]">
-              Sample
-            </span>
-          </div>
+            </div>
+          </motion.div>
         </div>
 
-        {/* Heidi-inspired Interactive Product Preview Frame */}
-        <div className="mx-auto mt-10 max-w-5xl">
-          <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white shadow-[0_10px_35px_rgba(20,25,23,0.06)]">
-            {/* Window Header & Switcher */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--surface-muted)]/60 px-4 py-3 sm:px-6">
-              <div role="tablist" aria-label="Product workspace preview" className="flex flex-wrap items-center gap-1.5">
-                {HERO_TABS.map((tab) => {
-                  const Icon = tab.icon;
-                  const active = activeTab === tab.id;
-                  return (
+        {/* Product frame: a replica of the real queue, playing itself */}
+        <div ref={frameRef} className="relative mt-12 sm:mt-16" style={{ perspective: 1600 }}>
+          <motion.div style={{ rotateX, scale, transformOrigin: '50% 0%' }}>
+            <AppFrame
+              sidebar={
+                <nav aria-hidden="true" className="sv-nav hidden w-[176px] shrink-0 border-r border-[var(--line)] bg-[var(--surface)] p-3 md:block">
+                  <div className="brand px-2 pb-2 pt-1">Svastha One</div>
+                  <h4>Daily</h4>
+                  <div><span className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[14px]"><LayoutDashboard className="h-4 w-4" /> Today</span></div>
+                  <div><span className="flex items-center gap-2.5 rounded-lg bg-[var(--primary-soft)] px-2.5 py-2 text-[14px] font-bold text-[#163A9F] shadow-[inset_3px_0_0_var(--primary)]"><CalendarCheck2 className="h-4 w-4" /> Queue</span></div>
+                  <div><span className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[14px]"><Phone className="h-4 w-4" /> Call today</span></div>
+                  <div><span className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[14px]"><MessageCircle className="h-4 w-4" /> WhatsApp</span></div>
+                  <div><span className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[14px]"><Stethoscope className="h-4 w-4" /> Dental chart</span></div>
+                </nav>
+              }
+            >
+              <div className="p-3 sm:p-5">
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <h2 className="text-[22px] font-semibold leading-tight tracking-[-0.015em]">Queue</h2>
+                    <p className="mt-1 text-[13.5px] text-[var(--muted)]">Watch a morning move through the clinic.</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono-num text-[11px] uppercase tracking-[0.04em] text-[var(--muted)]">
+                      {step >= 0 ? `Step ${step + 1} / ${SCRIPT.length}` : 'Ready'}
+                    </span>
+                    {!reduced && (
+                      <button
+                        type="button"
+                        onClick={() => setPaused((p) => !p)}
+                        className="sv-btn quiet !min-h-[28px] !px-2.5 !text-[11.5px]"
+                        aria-label={paused ? 'Play queue preview' : 'Pause queue preview'}
+                      >
+                        {paused ? (
+                          <>
+                            <Play className="h-3 w-3" aria-hidden="true" />
+                            <span>Play</span>
+                          </>
+                        ) : (
+                          <>
+                            <Pause className="h-3 w-3" aria-hidden="true" />
+                            <span>Pause</span>
+                          </>
+                        )}
+                      </button>
+                    )}
                     <button
-                      key={tab.id}
                       type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`inline-flex min-h-[36px] items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                        active
-                          ? 'bg-white text-[var(--ink)] border border-[var(--line)] shadow-xs'
-                          : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
-                      }`}
+                      onClick={replayHero}
+                      className="sv-btn quiet !min-h-[28px] !px-2 !text-[11.5px]"
+                      aria-label="Restart queue preview"
                     >
-                      <Icon
-                        className={`h-3.5 w-3.5 ${
-                          active ? 'text-[var(--primary)]' : 'text-[var(--muted)]'
-                        }`}
-                        aria-hidden="true"
-                      />
-                      <span>{tab.label}</span>
+                      <RotateCcw className="h-3 w-3" aria-hidden="true" />
                     </button>
-                  );
-                })}
+                  </div>
+                </div>
+                <div className="mt-4">
+                  <QueueBoard patients={queue} highlightId={highlight} compact />
+                </div>
               </div>
+            </AppFrame>
+          </motion.div>
 
-              <span className="font-mono-num rounded-full border border-[var(--line)] bg-white px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[var(--muted)]">
-                Sample data
-              </span>
-            </div>
-
-            {/* Preview Body */}
-            <div className="p-5 sm:p-8">
-              <AnimatePresence mode="wait">
-                {activeTab === 'queue' && (
-                  <motion.div
-                    key="queue"
-                    initial={reducedMotion ? false : { opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={reducedMotion ? undefined : { opacity: 0, y: -6 }}
-                    transition={{ duration: 0.18 }}
-                    className="grid gap-6 md:grid-cols-12"
-                  >
-                    <div className="md:col-span-7 space-y-2.5">
-                      <p className="font-mono-num text-[11px] font-medium uppercase tracking-wider text-[var(--muted)]">
-                        Today&apos;s appointments · Branch 1
-                      </p>
-                      <div className="flex items-center justify-between rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3">
-                        <div>
-                          <p className="text-sm font-semibold text-[var(--ink)]">
-                            Patient A · Root canal (Visit 2)
-                          </p>
-                          <p className="text-xs text-[var(--muted)]">
-                            10:30 AM · Confirmed on WhatsApp
-                          </p>
-                        </div>
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--success)]">
-                          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                          Confirmed
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3">
-                        <div>
-                          <p className="text-sm font-semibold text-[var(--ink)]">
-                            Patient B · 6-month cleaning
-                          </p>
-                          <p className="text-xs text-[var(--muted)]">
-                            11:15 AM · Recall reminder
-                          </p>
-                        </div>
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--success)]">
-                          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                          Confirmed
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="md:col-span-5 grid gap-3 sm:grid-cols-2 md:grid-cols-1">
-                      <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4">
-                        <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink-2)]">
-                          <PhoneCall className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
-                          <span>Call today</span>
-                        </div>
-                        <p className="mt-2 text-sm font-semibold text-[var(--ink)]">
-                          Patient C · Crown fitting overdue
-                        </p>
-                        <p className="text-xs text-[var(--muted)]">No WhatsApp reply</p>
-                      </div>
-
-                      <div className="rounded-xl border border-[var(--primary)]/20 bg-[var(--primary-soft)] p-4">
-                        <p className="text-xs font-semibold text-[var(--primary)]">
-                          Recovered revenue (Sample)
-                        </p>
-                        <p className="tabular-nums mt-1 text-2xl font-bold text-[var(--ink)]">
-                          ₹42,500
-                        </p>
-                        <p className="text-xs text-[var(--ink-2)]">
-                          From returned patients this month
-                        </p>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-
-                {activeTab === 'recalls' && (
-                  <motion.div
-                    key="recalls"
-                    initial={reducedMotion ? false : { opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={reducedMotion ? undefined : { opacity: 0, y: -6 }}
-                    transition={{ duration: 0.18 }}
-                    className="grid gap-4 sm:grid-cols-3"
-                  >
-                    <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4">
-                      <p className="font-mono-num text-[11px] font-medium uppercase text-[var(--primary)]">
-                        Multi-visit
-                      </p>
-                      <p className="mt-2 text-sm font-semibold text-[var(--ink)]">
-                        Root canal Visit 2 &amp; 3 reminders
-                      </p>
-                      <p className="mt-1 text-xs text-[var(--ink-2)]">
-                        Sent automatically the day before so treatments finish on schedule.
-                      </p>
-                    </div>
-                    <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4">
-                      <p className="font-mono-num text-[11px] font-medium uppercase text-[var(--primary)]">
-                        6-month recall
-                      </p>
-                      <p className="mt-2 text-sm font-semibold text-[var(--ink)]">
-                        Routine cleaning &amp; check-up loop
-                      </p>
-                      <p className="mt-1 text-xs text-[var(--ink-2)]">
-                        No manual register checking—patients are invited back on time.
-                      </p>
-                    </div>
-                    <div className="rounded-xl border border-[var(--primary)]/20 bg-[var(--primary-soft)] p-4">
-                      <p className="font-mono-num text-[11px] font-medium uppercase text-[var(--primary)]">
-                        1–2 days post visit
-                      </p>
-                      <p className="mt-2 text-sm font-semibold text-[var(--ink)]">
-                        &ldquo;Any pain or swelling?&rdquo;
-                      </p>
-                      <p className="mt-1 text-xs text-[var(--ink-2)]">
-                        Positive replies stay quiet; concerning replies alert your staff right away.
-                      </p>
-                    </div>
-                  </motion.div>
-                )}
-
-                {activeTab === 'whatsapp' && (
-                  <motion.div
-                    key="whatsapp"
-                    initial={reducedMotion ? false : { opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={reducedMotion ? undefined : { opacity: 0, y: -6 }}
-                    transition={{ duration: 0.18 }}
-                    className="mx-auto max-w-2xl space-y-3"
-                  >
-                    <div className="ml-auto max-w-[80%] rounded-2xl rounded-tr-sm border border-[var(--line)] bg-[var(--surface-muted)] px-4 py-2.5 text-sm text-[var(--ink)]">
-                      Hi, what are your clinic timings today and consultation fee?
-                    </div>
-                    <div className="max-w-[85%] rounded-2xl rounded-tl-sm border border-[var(--primary)]/20 bg-[var(--primary-soft)] px-4 py-3 text-sm text-[var(--ink)]">
-                      <p>
-                        We&apos;re open 9:30 AM – 8:00 PM today. Consultation is ₹400. Would you like to book a slot?
-                      </p>
-                      <p className="mt-1.5 text-xs font-medium text-[var(--primary)]">
-                        Answers timings, fees &amp; bookings only — clinical questions hand off to staff.
-                      </p>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </div>
-
-          {/* Provet-inspired 4-Column Honest Fact Strip */}
-          <div className="mt-6 grid gap-px overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--line)] sm:grid-cols-2 lg:grid-cols-4">
-            {HERO_FACTS.map((fact) => (
-              <div key={fact.title} className="bg-white px-5 py-4">
-                <p className="text-sm font-bold text-[var(--ink)]">{fact.title}</p>
-                <p className="mt-0.5 text-xs text-[var(--muted)]">{fact.sub}</p>
-              </div>
-            ))}
-          </div>
+          {/* The WhatsApp / system note that explains each move */}
+          <motion.div
+            style={{ y: toastY }}
+            className="pointer-events-none absolute -bottom-5 right-3 left-3 z-10 flex justify-center sm:left-auto sm:right-8 sm:justify-end"
+            aria-live="polite"
+          >
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={note}
+                initial={reduced ? false : { opacity: 0, y: 14, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={reduced ? undefined : { opacity: 0, y: -8 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className="flex max-w-[420px] items-start gap-2.5 rounded-[6px] border border-[var(--ink)] bg-[var(--ink)] px-3.5 py-3 text-[13px] font-bold text-[var(--surface)] shadow-xl"
+              >
+                <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#4ADE80]" aria-hidden="true" />
+                {note}
+              </motion.div>
+            </AnimatePresence>
+          </motion.div>
         </div>
+
+        {/* Honest fact strip */}
+        <dl className="mt-16 grid gap-px overflow-hidden rounded-[10px] border border-[var(--line)] bg-[var(--line)] sm:grid-cols-2 lg:grid-cols-4">
+          {FACTS.map((f) => (
+            <div key={f.title} className="bg-[var(--surface)] px-5 py-5">
+              <dt className="sv-label">{f.title}</dt>
+              <dd className="mt-2">
+                <CountUp
+                  to={f.value}
+                  prefix={f.prefix}
+                  suffix={f.suffix}
+                  className="font-serif-display text-[34px] font-semibold leading-none tracking-[-0.02em] text-[var(--ink)] tabular-nums"
+                />
+                <span className="mt-1.5 block text-[13px] text-[var(--muted)]">{f.sub}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );

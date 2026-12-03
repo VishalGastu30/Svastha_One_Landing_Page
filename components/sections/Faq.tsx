@@ -45,10 +45,10 @@ export function Faq() {
           {/* Sticky Left Column */}
           <div className="md:col-span-5 lg:col-span-4 md:sticky md:top-28 md:self-start">
             <Reveal>
-              <p className="font-mono-num text-xs font-medium uppercase tracking-widest text-[var(--primary)]">
+              <p className="eyebrow">
                 FAQ
               </p>
-              <h2 className="mt-2.5 text-3xl font-medium tracking-tight text-[var(--ink)] sm:text-4xl lg:text-[42px]">
+              <h2 className="mt-3 text-3xl font-semibold leading-[1.06] tracking-[-0.025em] text-[var(--ink)] sm:text-4xl lg:text-[42px]">
                 Common questions
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-[var(--ink-2)] sm:text-base">
@@ -69,10 +69,10 @@ export function Faq() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => handleCategoryChange(cat)}
-                      className={`min-h-[36px] rounded-full px-3.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                      className={`min-h-[36px] rounded-[4px] px-3.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[var(--primary)] text-white'
-                          : 'border border-[var(--line)] bg-white text-[var(--ink-2)] hover:border-[#CFCBC2] hover:text-[var(--ink)]'
+                          ? 'border border-[var(--primary)] bg-[var(--primary)] text-white'
+                          : 'border border-[var(--line)] bg-[var(--surface)] text-[var(--ink-2)] hover:border-[var(--line-strong)] hover:text-[var(--ink)]'
                       }`}
                     >
                       {cat}
@@ -109,8 +109,8 @@ export function Faq() {
                     key={item.q}
                     className={`transition-all duration-200 ${
                       isOpen
-                        ? 'my-2 rounded-2xl border border-[var(--line)] bg-white px-5 py-1 shadow-sm sm:px-6'
-                        : 'rounded-xl border-b border-[var(--line)] px-2 hover:bg-white/60 sm:px-4'
+                        ? 'my-2 rounded-[10px] border border-[var(--line)] bg-[var(--surface)] px-5 py-1 shadow-xs sm:px-6'
+                        : 'rounded-[6px] border-b border-[var(--line)] px-2 hover:bg-[var(--surface)]/70 sm:px-4'
                     }`}
                   >
                     <h3>
@@ -125,10 +125,10 @@ export function Faq() {
                         <span className="pr-2">{item.q}</span>
                         <span
                           aria-hidden="true"
-                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-all duration-250 ${
+                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border transition-all duration-250 ${
                             isOpen
                               ? 'rotate-45 border-[var(--primary)]/25 bg-[var(--primary-soft)] text-[var(--primary)]'
-                              : 'border-[var(--line)] bg-white text-[var(--muted)]'
+                              : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)]'
                           }`}
                         >
                           <Plus className="h-4 w-4 stroke-[2]" />

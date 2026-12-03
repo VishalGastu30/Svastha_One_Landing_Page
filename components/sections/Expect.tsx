@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Reveal } from '@/components/ui/Reveal';
 
 const STAGES = [
@@ -36,18 +37,19 @@ const STAGES = [
 
 export function Expect() {
   const [activeIdx, setActiveIdx] = useState(0);
+  const reduced = useReducedMotion();
 
   return (
-    <section className="border-t border-[var(--line)] bg-[var(--surface-muted)]/60 py-16 sm:py-24 lg:py-28">
+    <section className="border-t border-[var(--line)] bg-[var(--surface)] py-16 sm:py-24 lg:py-28">
       <div className="mx-auto max-w-[1320px] px-[clamp(1rem,4vw,3rem)]">
         <Reveal>
           <div className="max-w-2xl">
-            <p className="font-mono-num text-xs font-medium uppercase tracking-widest text-[var(--primary)]">
+            <p className="eyebrow">
               Clinic timeline
             </p>
-            <h2 className="mt-2.5 text-3xl font-medium tracking-tight text-[var(--ink)] sm:text-4xl lg:text-[42px]">
+            <h2 className="mt-3 text-3xl font-semibold leading-[1.06] tracking-[-0.025em] text-[var(--ink)] sm:text-4xl lg:text-[42px]">
               What to expect over your{' '}
-              <em className="italic font-normal text-[var(--primary)]">first six months.</em>
+              <span className="text-[var(--primary)]">first six months.</span>
             </h2>
           </div>
         </Reveal>
@@ -55,9 +57,14 @@ export function Expect() {
         {/* Clean 4-column milestone grid on desktop, horizontal snap swipe on mobile */}
         <div className="relative mt-10">
           {/* Desktop horizontal connector */}
-          <div
+          <div aria-hidden="true" className="hidden lg:block absolute top-5 left-5 right-5 h-px bg-[var(--line)]" />
+          <motion.div
             aria-hidden="true"
-            className="hidden lg:block absolute top-5 left-5 right-5 h-px bg-[var(--line)]"
+            className="hidden lg:block absolute top-[19px] left-5 right-5 h-[3px] origin-left bg-[var(--primary)]"
+            initial={reduced ? false : { scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true, margin: '-120px' }}
+            transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
           />
 
           <div className="no-scrollbar -mx-4 flex items-stretch snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0">
@@ -76,7 +83,7 @@ export function Expect() {
                       className={`relative z-10 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border font-mono-num text-xs font-semibold transition-colors ${
                         isSelected
                           ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
-                          : 'border-[var(--line)] bg-white text-[var(--primary)] group-hover:border-[var(--primary)]/40'
+                          : 'border-[var(--line-strong)] bg-[var(--surface)] text-[var(--primary)] group-hover:border-[var(--primary)]'
                       }`}
                     >
                       {stage.code}
@@ -88,10 +95,10 @@ export function Expect() {
                   </div>
 
                   <div
-                    className={`flex min-h-[230px] flex-1 flex-col rounded-2xl border p-6 transition-all duration-150 ${
+                    className={`flex min-h-[230px] flex-1 flex-col rounded-[10px] border p-6 transition-all duration-150 ${
                       isSelected
-                        ? 'border-[var(--primary)]/35 bg-white shadow-sm'
-                        : 'border-[var(--line)] bg-white/80 hover:bg-white'
+                        ? 'border-[var(--primary)] bg-[var(--bg)] shadow-xs'
+                        : 'border-[var(--line)] bg-[var(--surface)] hover:border-[var(--line-strong)]'
                     }`}
                   >
                     <p className="font-mono-num text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
