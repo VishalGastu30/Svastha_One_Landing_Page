@@ -1,6 +1,3 @@
-'use client';
-
-import React from 'react';
 import { BadgeIndianRupee, Database, ShieldCheck, UserCheck } from 'lucide-react';
 import { Reveal } from '@/components/ui/Reveal';
 
@@ -32,60 +29,48 @@ const PROMISES = [
 ];
 
 export function Promises() {
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== 'mouse') return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
-  };
-
   return (
-    <section className="py-16 sm:py-24 2xl:py-36">
-      <div className="mx-auto max-w-[1400px] 2xl:max-w-[1600px] px-[clamp(1rem,4vw,4rem)]">
+    <section className="border-t border-[var(--line)] py-16 sm:py-24">
+      <div className="mx-auto max-w-[1320px] px-[clamp(1rem,4vw,3rem)]">
         <Reveal>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <h2 className="text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl 2xl:text-5xl">
-              Our promises
-            </h2>
-            <p className="text-sm text-[var(--muted)]">
-              Plain terms written on every invoice.
-            </p>
+            <div>
+              <p className="font-mono-num text-xs font-medium uppercase tracking-widest text-[var(--primary)]">
+                Our promises
+              </p>
+              <h2 className="mt-2 text-3xl font-medium tracking-tight text-[var(--ink)] sm:text-4xl">
+                Plain terms written on every invoice.
+              </h2>
+            </div>
           </div>
         </Reveal>
 
-        {/* Architectural 1px-hairline spotlight grid (Hustla-inspired) */}
         <Reveal delay={0.08}>
-          <div className="mt-8 overflow-hidden rounded-[24px] border border-[var(--line)] bg-[var(--line)] shadow-sm">
-            <div className="grid gap-px sm:grid-cols-2 lg:grid-cols-4">
-              {PROMISES.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.title}
-                    onPointerMove={handlePointerMove}
-                    className="spotlight-cell group bg-white/90 p-7 sm:p-8 transition-colors duration-300 hover:bg-white"
-                  >
-                    <div className="relative z-10 flex items-center justify-between">
-                      <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--bg)]/80 text-[var(--primary)] shadow-xs transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:-rotate-3">
-                        <Icon className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                      <span className="font-mono text-xs font-semibold text-[var(--muted)] tabular-nums">
-                        {item.code}
-                      </span>
-                    </div>
-
-                    <div className="relative z-10 mt-6">
-                      <h3 className="text-lg font-bold text-[var(--ink)]">
-                        {item.title}
-                      </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-[var(--ink-2)]">
-                        {item.body}
-                      </p>
-                    </div>
+          <div className="mt-8 grid divide-y divide-[var(--line)] overflow-hidden rounded-2xl border border-[var(--line)] bg-white sm:grid-cols-2 sm:divide-y-0 sm:divide-x lg:grid-cols-4">
+            {PROMISES.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="p-6 sm:p-7 transition-colors hover:bg-[var(--bg)]/70"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--bg)] text-[var(--primary)]">
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <span className="font-mono-num text-xs font-medium text-[var(--muted)]">
+                      {item.code}
+                    </span>
                   </div>
-                );
-              })}
-            </div>
+                  <h3 className="mt-5 text-base font-bold text-[var(--ink)]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--ink-2)]">
+                    {item.body}
+                  </p>
+                </div>
+              );
+            })}
           </div>
         </Reveal>
       </div>

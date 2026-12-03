@@ -86,27 +86,27 @@ export function Contact() {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="mx-auto max-w-[1400px] 2xl:max-w-[1600px] px-[clamp(1rem,4vw,4rem)] py-16 sm:py-24 2xl:py-36"
+      className="mx-auto max-w-[1320px] px-[clamp(1rem,4vw,3rem)] py-16 sm:py-24 lg:py-28"
     >
       <Reveal>
         <div className="max-w-2xl">
-          <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">
+          <p className="font-mono-num text-xs font-medium uppercase tracking-widest text-[var(--primary)]">
             Talk to us
           </p>
           <h2
             id="contact-heading"
-            className="mt-2 text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl 2xl:text-5xl"
+            className="mt-2.5 text-3xl font-medium tracking-tight text-[var(--ink)] sm:text-4xl lg:text-[42px]"
           >
             Questions before you pick a plan?
           </h2>
-          <p className="mt-3 text-base text-[var(--ink-2)] 2xl:text-lg">
+          <p className="mt-3 text-base text-[var(--ink-2)] sm:text-lg">
             Write to us and a founder will reply. No sales scripts, no pressure.
           </p>
         </div>
       </Reveal>
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-[1.35fr_0.95fr] 2xl:grid-cols-[1.5fr_1fr] lg:items-start">
-        <Reveal direction="left">
+      <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-start">
+        <Reveal className="lg:col-span-7">
           <GlassCard className="p-6 sm:p-8">
             {submitStatus === 'success' ? (
               <Success
@@ -117,7 +117,6 @@ export function Contact() {
               />
             ) : (
               <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-                {/* Honeypot */}
                 <input
                   type="text"
                   name="__hp_contact"
@@ -313,10 +312,10 @@ export function Contact() {
           </GlassCard>
         </Reveal>
 
-        <Reveal direction="right" delay={0.1}>
-          <GlassCard className="space-y-6 p-6 sm:p-8">
+        <Reveal delay={0.08} className="lg:col-span-5">
+          <div className="space-y-6 rounded-2xl border border-[var(--line)] bg-white p-6 sm:p-8">
             <div>
-              <h3 className="text-lg font-extrabold text-[var(--ink)]">
+              <h3 className="text-lg font-bold text-[var(--ink)]">
                 Direct ways to reach us
               </h3>
               <p className="mt-1 text-sm text-[var(--ink-2)]">
@@ -371,12 +370,12 @@ export function Contact() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[var(--line)] bg-white/70 p-4 text-xs leading-relaxed text-[var(--ink-2)]">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4 text-xs leading-relaxed text-[var(--ink-2)]">
               <strong className="text-[var(--ink)]">Built in India for dental clinics.</strong>{' '}
               Every clinic starts with a 14-day free trial using sample data so your team can
               test the workflow before moving real records.
             </div>
-          </GlassCard>
+          </div>
         </Reveal>
       </div>
     </section>
@@ -421,9 +420,9 @@ function ContactField({
 }
 
 function contactInputCls(hasError: boolean) {
-  return `w-full min-h-[48px] rounded-xl border bg-white/90 px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus-visible:outline-2 focus-visible:outline-[var(--primary)] focus-visible:outline-offset-1 font-[inherit] transition-colors ${
+  return `w-full min-h-[46px] rounded-xl border bg-[var(--bg)]/50 px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus-visible:outline-2 focus-visible:outline-[var(--primary)] focus-visible:outline-offset-1 font-[inherit] transition-colors ${
     hasError
-      ? 'border-[var(--error)] bg-red-50/50'
-      : 'border-slate-200 hover:border-slate-300'
+      ? 'border-[var(--error)] bg-red-50/40'
+      : 'border-[var(--line)] hover:border-[#CFCBC2]'
   }`;
 }

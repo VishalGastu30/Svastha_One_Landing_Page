@@ -23,20 +23,20 @@ export function NeuStepper({
   const canIncrement = value < max;
 
   return (
-    <div className="inline-flex items-center gap-3">
+    <div className="inline-flex items-center rounded-xl border border-[var(--line)] bg-white p-1 shadow-xs">
       <button
         type="button"
         onClick={() => canDecrement && onChange(value - 1)}
         disabled={!canDecrement}
         aria-label={`Decrease ${label}`}
-        className="neu flex h-11 w-11 items-center justify-center rounded-[12px] text-[var(--ink)] hover:text-[var(--primary)] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+        className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--ink)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--primary)] disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
       >
         <Minus className="h-4 w-4" aria-hidden="true" />
       </button>
 
-      <div className="min-w-[3.25rem] text-center">
+      <div className="min-w-[4.25rem] px-2 text-center">
         <span
-          className="tabular-nums text-xl font-bold text-[var(--ink)]"
+          className="tabular-nums text-base font-bold text-[var(--ink)]"
           aria-live="polite"
         >
           {value}
@@ -53,7 +53,7 @@ export function NeuStepper({
         onClick={() => canIncrement && onChange(value + 1)}
         disabled={!canIncrement}
         aria-label={`Increase ${label}`}
-        className="neu flex h-11 w-11 items-center justify-center rounded-[12px] text-[var(--ink)] hover:text-[var(--primary)] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+        className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--ink)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--primary)] disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
       >
         <Plus className="h-4 w-4" aria-hidden="true" />
       </button>

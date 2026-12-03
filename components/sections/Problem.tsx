@@ -1,139 +1,132 @@
-'use client';
-
-import React, { useRef } from 'react';
-import { ArrowDown, CalendarX2, FileSpreadsheet, Stethoscope } from 'lucide-react';
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-  type MotionValue,
-} from 'framer-motion';
-import { GlassCard } from '@/components/ui/GlassCard';
+import { ArrowDown, Check, X } from 'lucide-react';
 import { Reveal } from '@/components/ui/Reveal';
 
-const PROBLEMS = [
+const FRICTION_POINTS = [
   {
-    icon: Stethoscope,
+    code: '01',
     title: 'The root canal that stops at visit one',
     body: "Treatments with two or three visits often stop after the first. The patient doesn't return, the treatment stays unfinished, and nobody at the front desk notices until it's too late.",
-    direction: 'left' as const,
   },
   {
-    icon: CalendarX2,
+    code: '02',
     title: 'The six-month cleaning nobody reminds',
     body: 'Recalls depend on someone remembering. Busy weeks pass, the list gets skipped, and patients come back years later with a bigger problem.',
-    direction: 'up' as const,
   },
   {
-    icon: FileSpreadsheet,
+    code: '03',
     title: 'A front desk juggling five things',
     body: "Phone calls, a paper register, prescriptions in WhatsApp photos, bills on a calculator. Records are everywhere, and you can't see how the clinic is really doing.",
-    direction: 'right' as const,
   },
 ];
 
-const MANIFESTO_WORDS = [
-  'You',
-  'became',
-  'a',
-  'dentist',
-  'to',
-  'treat',
-  'patients,',
-  'not',
-  'to',
-  'chase',
-  'them.',
+const BEFORE_ITEMS = [
+  'Paper appointment book or scattered spreadsheets',
+  'Personal WhatsApp chats mixed with clinic follow-ups',
+  'Manual fee calculators with no clear branch profit view',
+  '6-month hygiene recalls skipped during busy weeks',
 ];
 
-function ScrollWord({
-  word,
-  progress,
-  range,
-}: {
-  word: string;
-  progress: MotionValue<number>;
-  range: [number, number];
-}) {
-  const opacity = useTransform(progress, range, [0.22, 1]);
-  return (
-    <motion.span style={{ opacity }} className="mr-[0.26em] inline-block">
-      {word}
-    </motion.span>
-  );
-}
+const AFTER_ITEMS = [
+  'One live queue, patient record, and dentist note flow',
+  'Automatic multi-visit and 6-month WhatsApp reminders',
+  'Prioritised "Call today" list for unconfirmed visits',
+  'Daily GST bills, expenses, and multi-branch owner view',
+];
 
 export function Problem() {
-  const reducedMotion = useReducedMotion();
-  const manifestoRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: manifestoRef,
-    offset: ['start 0.9', 'center 0.52'],
-  });
-
   return (
-    <section className="py-16 sm:py-24 lg:py-28 2xl:py-36">
-      <div className="mx-auto max-w-[1400px] 2xl:max-w-[1600px] px-[clamp(1rem,4vw,4rem)]">
-        <Reveal>
-          <h2 className="text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl 2xl:text-5xl">
-            Sound familiar?
-          </h2>
-        </Reveal>
+    <section className="border-t border-[var(--line)] py-16 sm:py-24 lg:py-28">
+      <div className="mx-auto max-w-[1320px] px-[clamp(1rem,4vw,3rem)]">
+        {/* Asymmetric Editorial Split */}
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-5 lg:sticky lg:top-28 lg:self-start">
+            <Reveal>
+              <p className="font-mono-num text-xs font-medium uppercase tracking-widest text-[var(--primary)]">
+                Sound familiar?
+              </p>
+              <h2 className="mt-3 text-3xl font-medium leading-[1.1] tracking-tight text-[var(--ink)] sm:text-4xl lg:text-[42px]">
+                You became a dentist to treat patients,{' '}
+                <em className="italic font-normal text-[var(--primary)]">
+                  not to chase them.
+                </em>
+              </h2>
+              <a
+                href="#walkthrough"
+                className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[var(--primary)] hover:underline underline-offset-4"
+              >
+                <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                <span>Here&apos;s what changes</span>
+              </a>
+            </Reveal>
+          </div>
 
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {PROBLEMS.map((item, idx) => {
-            const Icon = item.icon;
-            return (
-              <Reveal key={item.title} delay={idx * 0.08} direction={item.direction}>
-                <GlassCard hoverLift className="flex h-full flex-col p-6 sm:p-7">
-                  <Icon
-                    className="h-6 w-6 text-[var(--primary)]"
-                    aria-hidden="true"
-                  />
-                  <h3 className="mt-4 text-lg font-bold text-[var(--ink)]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-2)]">
-                    {item.body}
-                  </p>
-                </GlassCard>
-              </Reveal>
-            );
-          })}
+          <div className="lg:col-span-7">
+            <div className="divide-y divide-[var(--line)] border-t border-b border-[var(--line)]">
+              {FRICTION_POINTS.map((item) => (
+                <Reveal key={item.code}>
+                  <div className="flex gap-5 py-6 sm:gap-7 sm:py-7">
+                    <span className="font-mono-num pt-1 text-xs font-semibold text-[var(--primary)]">
+                      {item.code}
+                    </span>
+                    <div>
+                      <h3 className="text-lg font-bold text-[var(--ink)]">
+                        {item.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-[var(--ink-2)] sm:text-base">
+                        {item.body}
+                      </p>
+                    </div>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
         </div>
 
-        {/* Scroll-lit editorial pivot statement (Hustla-inspired) */}
-        <div ref={manifestoRef} className="mx-auto mt-16 max-w-3xl text-center">
-          <p
-            className="text-2xl font-bold leading-snug text-[var(--ink)] sm:text-3xl lg:text-4xl"
-            style={{ fontFamily: 'var(--font-manrope)' }}
-          >
-            {reducedMotion
-              ? MANIFESTO_WORDS.join(' ')
-              : MANIFESTO_WORDS.map((word, idx) => {
-                  const start = idx / MANIFESTO_WORDS.length;
-                  const end = (idx + 1) / MANIFESTO_WORDS.length;
-                  return (
-                    <ScrollWord
-                      key={`${word}-${idx}`}
-                      word={word}
-                      progress={scrollYProgress}
-                      range={[start * 0.85, Math.min(1, end * 0.85 + 0.15)]}
+        {/* Provet-inspired Before vs. After Comparison */}
+        <Reveal delay={0.1}>
+          <div className="mt-16 grid overflow-hidden rounded-2xl border border-[var(--line)] md:grid-cols-2">
+            <div className="bg-[var(--surface-muted)] p-6 sm:p-8">
+              <p className="font-mono-num text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
+                Today&apos;s patchwork
+              </p>
+              <ul className="mt-5 space-y-3.5">
+                {BEFORE_ITEMS.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-3 text-sm text-[var(--ink-2)]"
+                  >
+                    <X
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[var(--muted)]"
+                      aria-hidden="true"
                     />
-                  );
-                })}
-          </p>
-          <Reveal delay={0.12}>
-            <a
-              href="#walkthrough"
-              className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[var(--primary)] hover:underline underline-offset-4"
-            >
-              <ArrowDown className="h-4 w-4" aria-hidden="true" />
-              <span>Here&apos;s what changes.</span>
-            </a>
-          </Reveal>
-        </div>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="border-t border-[var(--line)] bg-white p-6 sm:p-8 md:border-t-0 md:border-l">
+              <p className="font-mono-num text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
+                With Svastha One
+              </p>
+              <ul className="mt-5 space-y-3.5">
+                {AFTER_ITEMS.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-3 text-sm font-medium text-[var(--ink)]"
+                  >
+                    <Check
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

@@ -36,24 +36,26 @@ export function Faq() {
   };
 
   return (
-    <section id="faq" className="scroll-mt-24 py-16 sm:py-24 lg:py-28 2xl:py-36">
-      <div className="mx-auto max-w-[1400px] 2xl:max-w-[1600px] px-[clamp(1rem,4vw,4rem)]">
-        {/* Asymmetric Sticky Split (Promptwatch-inspired) */}
+    <section
+      id="faq"
+      className="scroll-mt-20 border-t border-[var(--line)] py-16 sm:py-24 lg:py-28"
+    >
+      <div className="mx-auto max-w-[1320px] px-[clamp(1rem,4vw,3rem)]">
         <div className="grid gap-10 md:grid-cols-12 lg:gap-16">
           {/* Sticky Left Column */}
           <div className="md:col-span-5 lg:col-span-4 md:sticky md:top-28 md:self-start">
             <Reveal>
-              <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">
+              <p className="font-mono-num text-xs font-medium uppercase tracking-widest text-[var(--primary)]">
                 FAQ
               </p>
-              <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl 2xl:text-5xl">
+              <h2 className="mt-2.5 text-3xl font-medium tracking-tight text-[var(--ink)] sm:text-4xl lg:text-[42px]">
                 Common questions
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-[var(--ink-2)] sm:text-base">
-                Straight answers about setup, data migration, GST, and what our software does and does not do.
+                Straight answers about setup, data migration, GST, and what our
+                software does and does not do.
               </p>
 
-              {/* Topic Filter Pills */}
               <div
                 role="group"
                 aria-label="Filter questions by topic"
@@ -67,10 +69,10 @@ export function Faq() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => handleCategoryChange(cat)}
-                      className={`min-h-[36px] rounded-full px-3.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
+                      className={`min-h-[36px] rounded-full px-3.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[var(--primary)] text-white shadow-xs'
-                          : 'border border-[var(--line)] bg-white/80 text-[var(--ink-2)] hover:border-[var(--primary)]/35 hover:text-[var(--ink)]'
+                          ? 'bg-[var(--primary)] text-white'
+                          : 'border border-[var(--line)] bg-white text-[var(--ink-2)] hover:border-[#CFCBC2] hover:text-[var(--ink)]'
                       }`}
                     >
                       {cat}
@@ -85,7 +87,7 @@ export function Faq() {
                 </p>
                 <a
                   href="#contact"
-                  className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--primary)] hover:underline underline-offset-4"
+                  className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--primary)] hover:underline underline-offset-4"
                 >
                   <span>Talk to our team</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -94,7 +96,7 @@ export function Faq() {
             </Reveal>
           </div>
 
-          {/* Right Column: Flat-to-Elevated Editorial Accordion */}
+          {/* Right Column: Flush-to-Elevated Accordion */}
           <div className="md:col-span-7 lg:col-span-8">
             <div className="space-y-1">
               {visibleItems.map((item, idx) => {
@@ -105,10 +107,10 @@ export function Faq() {
                 return (
                   <div
                     key={item.q}
-                    className={`transition-all duration-300 ${
+                    className={`transition-all duration-200 ${
                       isOpen
-                        ? 'my-2 rounded-2xl border border-transparent bg-white/95 px-5 py-1 shadow-[0_12px_34px_rgba(11,27,43,0.08)] ring-1 ring-[var(--primary)]/15 backdrop-blur-md sm:px-6'
-                        : 'border-b border-[var(--line)] px-2 sm:px-4 hover:bg-white/45 rounded-xl'
+                        ? 'my-2 rounded-2xl border border-[var(--line)] bg-white px-5 py-1 shadow-sm sm:px-6'
+                        : 'rounded-xl border-b border-[var(--line)] px-2 hover:bg-white/60 sm:px-4'
                     }`}
                   >
                     <h3>
@@ -118,18 +120,18 @@ export function Faq() {
                         aria-expanded={isOpen}
                         aria-controls={panelId}
                         onClick={() => handleToggle(item.q)}
-                        className="flex min-h-[60px] w-full items-center justify-between gap-4 py-4 text-left text-base font-bold text-[var(--ink)] transition-colors hover:text-[var(--primary)] cursor-pointer"
+                        className="flex min-h-[58px] w-full items-center justify-between gap-4 py-4 text-left text-base font-bold text-[var(--ink)] transition-colors hover:text-[var(--primary)] cursor-pointer"
                       >
                         <span className="pr-2">{item.q}</span>
                         <span
                           aria-hidden="true"
-                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${
+                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-all duration-250 ${
                             isOpen
                               ? 'rotate-45 border-[var(--primary)]/25 bg-[var(--primary-soft)] text-[var(--primary)]'
-                              : 'border-[var(--line)] bg-white/80 text-[var(--muted)]'
+                              : 'border-[var(--line)] bg-white text-[var(--muted)]'
                           }`}
                         >
-                          <Plus className="h-4 w-4 stroke-[2.25]" />
+                          <Plus className="h-4 w-4 stroke-[2]" />
                         </span>
                       </button>
                     </h3>
@@ -146,7 +148,7 @@ export function Faq() {
                           transition={
                             reducedMotion
                               ? { duration: 0 }
-                              : { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
+                              : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }
                           }
                           className="overflow-hidden"
                         >

@@ -5,23 +5,23 @@ import { Menu, X } from 'lucide-react';
 import { NeuButton } from '@/components/ui/NeuButton';
 
 const NAV_LINKS = [
+  { href: '#walkthrough', label: 'Workflow' },
   { href: '#what-you-get', label: 'What you get' },
   { href: '#pricing', label: 'Pricing' },
   { href: '#faq', label: 'FAQ' },
-  { href: '#contact', label: 'Contact' },
 ];
 
 export function BrandLogo() {
   return (
     <a
       href="#"
-      className="inline-flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-[var(--ink)]"
+      className="inline-flex items-center gap-2.5 text-[var(--ink)]"
     >
       {/* TODO(founders): Replace placeholder SVG with official {{LOGO}} SVG */}
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--primary)] text-white shadow-sm">
+      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--primary)] text-white">
         <svg
-          width="20"
-          height="20"
+          width="17"
+          height="17"
           viewBox="0 0 24 24"
           fill="none"
           aria-hidden="true"
@@ -35,7 +35,9 @@ export function BrandLogo() {
           />
         </svg>
       </span>
-      <span style={{ fontFamily: 'var(--font-manrope)' }}>Svastha One</span>
+      <span className="font-serif-display text-2xl font-medium tracking-tight">
+        Svastha One
+      </span>
     </a>
   );
 }
@@ -45,82 +47,95 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 16);
+    const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 isolate px-[clamp(1rem,4vw,4rem)] pt-3">
-      <div
-        className={`mx-auto max-w-[1400px] 2xl:max-w-[1600px] rounded-[20px] transition-[padding,box-shadow,background-color] duration-200 ${
-          scrolled
-            ? 'glass-strong px-4 py-2.5 sm:px-6'
-            : 'bg-white/85 backdrop-blur-md border border-white/90 px-4 py-3 sm:px-6'
-        }`}
-      >
-        <div className="flex items-center justify-between gap-4">
-          <BrandLogo />
+    <header
+      className={`sticky top-0 z-40 border-b transition-colors duration-200 ${
+        scrolled
+          ? 'border-[var(--line)] bg-[var(--bg)]/95 backdrop-blur-md'
+          : 'border-transparent bg-[var(--bg)]/85 backdrop-blur-sm'
+      }`}
+    >
+      <div className="mx-auto flex h-[68px] max-w-[1320px] items-center justify-between gap-4 px-[clamp(1rem,4vw,3rem)]">
+        <BrandLogo />
 
-          <nav aria-label="Primary" className="hidden md:flex items-center gap-7 2xl:gap-10">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="text-sm font-medium text-[var(--ink-2)] transition-colors hover:text-[var(--primary)]"
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
-
-          <div className="hidden md:block">
-            <a href="#pricing">
-              <NeuButton size="sm">Build your plan</NeuButton>
+        <nav aria-label="Primary" className="hidden md:flex items-center gap-8">
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="text-sm font-medium text-[var(--ink-2)] transition-colors hover:text-[var(--ink)]"
+            >
+              {link.label}
             </a>
-          </div>
+          ))}
+        </nav>
 
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-nav-sheet"
-            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="flex h-11 w-11 items-center justify-center rounded-xl text-[var(--ink)] hover:bg-white/70 md:hidden cursor-pointer"
+        <div className="hidden md:flex items-center gap-4">
+          <a
+            href="#contact"
+            className="text-sm font-medium text-[var(--ink-2)] transition-colors hover:text-[var(--ink)]"
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+            Talk to us
+          </a>
+          <a href="#pricing">
+            <NeuButton size="sm">Build your plan</NeuButton>
+          </a>
         </div>
 
-        {mobileOpen && (
-          <nav
-            id="mobile-nav-sheet"
-            aria-label="Mobile"
-            className="mt-3 flex flex-col gap-1 border-t border-[var(--line)] pt-3 md:hidden"
-          >
+        <button
+          type="button"
+          onClick={() => setMobileOpen((prev) => !prev)}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-nav-sheet"
+          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--line)] bg-white text-[var(--ink)] md:hidden cursor-pointer"
+        >
+          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
+      </div>
+
+      {mobileOpen && (
+        <nav
+          id="mobile-nav-sheet"
+          aria-label="Mobile"
+          className="border-t border-[var(--line)] bg-[var(--bg)] px-4 pb-5 pt-3 md:hidden"
+        >
+          <div className="flex flex-col gap-1">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className="flex min-h-[44px] items-center rounded-xl px-3 text-base font-medium text-[var(--ink-2)] hover:bg-white/70 hover:text-[var(--primary)]"
+                className="flex min-h-[44px] items-center rounded-lg px-3 text-base font-medium text-[var(--ink-2)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]"
               >
                 {link.label}
               </a>
             ))}
             <a
-              href="#pricing"
+              href="#contact"
               onClick={() => setMobileOpen(false)}
-              className="mt-2"
+              className="flex min-h-[44px] items-center rounded-lg px-3 text-base font-medium text-[var(--ink-2)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]"
             >
-              <NeuButton className="w-full" size="md">
-                Build your plan
-              </NeuButton>
+              Talk to us
             </a>
-          </nav>
-        )}
-      </div>
+          </div>
+          <a
+            href="#pricing"
+            onClick={() => setMobileOpen(false)}
+            className="mt-3 block"
+          >
+            <NeuButton className="w-full" size="md">
+              Build your plan
+            </NeuButton>
+          </a>
+        </nav>
+      )}
     </header>
   );
 }
