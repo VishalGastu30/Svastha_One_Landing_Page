@@ -21,7 +21,7 @@ export function Extras({ extras, onChange }: ExtrasProps) {
   const totalCount = extras.doctors + extras.staff + extras.storagePacks;
 
   return (
-    <div className="overflow-hidden rounded-[10px] border border-[var(--line)] bg-[var(--surface)]">
+    <div className="glass overflow-hidden">
       <button
         type="button"
         aria-expanded={open}

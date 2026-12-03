@@ -2,14 +2,11 @@
 
 import { useState } from 'react';
 import { ArrowRight, Plus } from 'lucide-react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { track } from '@vercel/analytics';
 import { Reveal } from '@/components/ui/Reveal';
-
 import { CATEGORIES, FAQ_ITEMS, type FaqCategory } from '@/lib/faq';
 
 export function Faq() {
-  const reducedMotion = useReducedMotion();
   const [selectedCategory, setSelectedCategory] = useState<FaqCategory>('All');
   const [openQuestion, setOpenQuestion] = useState<string | null>(FAQ_ITEMS[0].q);
 
@@ -45,9 +42,7 @@ export function Faq() {
           {/* Sticky Left Column */}
           <div className="md:col-span-5 lg:col-span-4 md:sticky md:top-28 md:self-start">
             <Reveal>
-              <p className="eyebrow">
-                FAQ
-              </p>
+              <p className="eyebrow">FAQ</p>
               <h2 className="mt-3 text-3xl font-semibold leading-[1.06] tracking-[-0.025em] text-[var(--ink)] sm:text-4xl lg:text-[42px]">
                 Common questions
               </h2>
@@ -69,10 +64,10 @@ export function Faq() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => handleCategoryChange(cat)}
-                      className={`min-h-[36px] rounded-[4px] px-3.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                      className={`min-h-[36px] rounded-full px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                         active
-                          ? 'border border-[var(--primary)] bg-[var(--primary)] text-white'
-                          : 'border border-[var(--line)] bg-[var(--surface)] text-[var(--ink-2)] hover:border-[var(--line-strong)] hover:text-[var(--ink)]'
+                          ? 'bg-[#111413] text-white shadow-xs'
+                          : 'border border-[rgba(17,20,19,0.12)] bg-white/86 text-[var(--ink-2)] hover:border-[#111413] hover:text-[#111413]'
                       }`}
                     >
                       {cat}
@@ -96,9 +91,9 @@ export function Faq() {
             </Reveal>
           </div>
 
-          {/* Right Column: Flush-to-Elevated Accordion */}
+          {/* Right Column: DentRa Glassmorphic Accordion (CSS grid transition, zero layout thrash) */}
           <div className="md:col-span-7 lg:col-span-8">
-            <div className="space-y-1">
+            <div className="space-y-2">
               {visibleItems.map((item, idx) => {
                 const isOpen = openQuestion === item.q;
                 const panelId = `faq-panel-${idx}`;
@@ -107,10 +102,10 @@ export function Faq() {
                 return (
                   <div
                     key={item.q}
-                    className={`transition-all duration-200 ${
+                    className={`rounded-[20px] transition-[background-color,box-shadow,border-color] duration-200 ${
                       isOpen
-                        ? 'my-2 rounded-[10px] border border-[var(--line)] bg-[var(--surface)] px-5 py-1 shadow-xs sm:px-6'
-                        : 'rounded-[6px] border-b border-[var(--line)] px-2 hover:bg-[var(--surface)]/70 sm:px-4'
+                        ? 'glass px-5 py-1 sm:px-6'
+                        : 'border border-transparent px-3 hover:bg-white/60 sm:px-5'
                     }`}
                   >
                     <h3>
@@ -125,39 +120,29 @@ export function Faq() {
                         <span className="pr-2">{item.q}</span>
                         <span
                           aria-hidden="true"
-                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border transition-all duration-250 ${
+                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-transform duration-200 ${
                             isOpen
-                              ? 'rotate-45 border-[var(--primary)]/25 bg-[var(--primary-soft)] text-[var(--primary)]'
-                              : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)]'
+                              ? 'rotate-45 border-[#111413] bg-[#111413] text-white'
+                              : 'border-[rgba(17,20,19,0.12)] bg-white text-[var(--muted)]'
                           }`}
                         >
                           <Plus className="h-4 w-4 stroke-[2]" />
                         </span>
                       </button>
                     </h3>
-                    <AnimatePresence initial={false}>
-                      {isOpen && (
-                        <motion.div
-                          id={panelId}
-                          role="region"
-                          aria-labelledby={btnId}
-                          key="answer"
-                          initial={reducedMotion ? false : { height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={reducedMotion ? undefined : { height: 0, opacity: 0 }}
-                          transition={
-                            reducedMotion
-                              ? { duration: 0 }
-                              : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }
-                          }
-                          className="overflow-hidden"
-                        >
-                          <div className="pb-5 pr-8 text-sm leading-relaxed text-[var(--ink-2)] sm:text-[15px]">
-                            {item.a}
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                    <div
+                      id={panelId}
+                      role="region"
+                      aria-labelledby={btnId}
+                      data-open={isOpen ? 'true' : 'false'}
+                      className="faq-accordion"
+                    >
+                      <div>
+                        <div className="pb-5 pr-8 text-sm leading-relaxed text-[var(--ink-2)] sm:text-[15px]">
+                          {item.a}
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 );
               })}

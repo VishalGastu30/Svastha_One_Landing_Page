@@ -12,13 +12,10 @@ interface RevealProps {
   direction?: Direction;
 }
 
-const VARIANTS: Record<
-  Direction,
-  { initial: Record<string, number>; animate: Record<string, number> }
-> = {
-  up:    { initial: { opacity: 0, y: 28 },  animate: { opacity: 1, y: 0 } },
-  left:  { initial: { opacity: 0, x: -20 }, animate: { opacity: 1, x: 0 } },
-  right: { initial: { opacity: 0, x: 20 },  animate: { opacity: 1, x: 0 } },
+const OFFSET: Record<Direction, { x?: number; y?: number }> = {
+  up: { y: 12 },
+  left: { x: -12 },
+  right: { x: 12 },
 };
 
 export function Reveal({
@@ -28,7 +25,6 @@ export function Reveal({
   direction = 'up',
 }: RevealProps) {
   const reducedMotion = useReducedMotion();
-  const v = VARIANTS[direction];
 
   if (reducedMotion) {
     return <div className={className}>{children}</div>;
@@ -36,10 +32,10 @@ export function Reveal({
 
   return (
     <motion.div
-      initial={v.initial}
-      whileInView={v.animate}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
+      initial={{ opacity: 0, ...OFFSET[direction] }}
+      whileInView={{ opacity: 1, x: 0, y: 0 }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.4, delay: Math.min(delay, 0.16), ease: [0.16, 1, 0.3, 1] }}
       className={className}
     >
       {children}

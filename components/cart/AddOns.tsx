@@ -37,12 +37,12 @@ export function AddOns({
         </a>
       </p>
 
-      <div className="mt-4 divide-y divide-[var(--line)] overflow-hidden rounded-[10px] border border-[var(--line)] bg-[var(--surface)]">
+      <div className="glass mt-4 divide-y divide-[var(--line)] overflow-hidden">
         {/* Discover */}
         <div className="p-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3.5">
-              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-[var(--line)] bg-[var(--bg)] text-[var(--primary)]">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E8EEFD] text-[var(--primary)]">
                 <Globe className="h-4 w-4" aria-hidden="true" />
               </span>
               <div>
@@ -69,9 +69,9 @@ export function AddOns({
                 <button
                   type="button"
                   onClick={() => onDiscoverChange(1)}
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-[4px] border border-[var(--line-strong)] bg-[var(--surface)] px-4 py-2 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)] cursor-pointer"
+                  className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[rgba(17,20,19,0.14)] bg-white px-4 py-2 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[#111413] hover:bg-[#111413] hover:text-white cursor-pointer"
                 >
-                  <Plus className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />
+                  <Plus className="h-4 w-4" aria-hidden="true" />
                   <span>Add website</span>
                 </button>
               ) : maxWebsites <= 1 ? (
@@ -80,7 +80,7 @@ export function AddOns({
                   role="switch"
                   aria-checked={true}
                   onClick={() => onDiscoverChange(0)}
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-[4px] border border-[var(--primary)] bg-[var(--primary-soft)] px-4 py-2 text-sm font-semibold text-[var(--primary)] cursor-pointer transition-colors"
+                  className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#111413] px-4 py-2 text-sm font-semibold text-white cursor-pointer transition-colors"
                 >
                   <Check className="h-4 w-4" aria-hidden="true" />
                   <span>Added</span>
@@ -121,10 +121,10 @@ export function AddOns({
               role="switch"
               aria-checked={studioInterest}
               onClick={() => onStudioChange(!studioInterest)}
-              className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-[4px] border px-4 py-2 text-sm font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors cursor-pointer ${
                 studioInterest
-                  ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]'
-                  : 'border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--primary)]'
+                  ? 'border-[#111413] bg-[#111413] text-white'
+                  : 'border-[rgba(17,20,19,0.14)] bg-white text-[var(--ink)] hover:border-[#111413]'
               }`}
             >
               {studioInterest && <Check className="h-4 w-4" aria-hidden="true" />}

@@ -19,25 +19,13 @@ export function BrandLogo() {
       href="/"
       className="inline-flex items-center gap-2.5 text-[var(--ink)]"
     >
-      {/* TODO(founders): Replace placeholder SVG with official {{LOGO}} SVG */}
-      <span className="flex h-8 w-8 items-center justify-center rounded-[4px] bg-[var(--primary)] text-white">
-        <svg
-          width="17"
-          height="17"
-          viewBox="0 0 24 24"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M12 3C8.5 3 6 5.5 6 8.5C6 12 7.5 14.5 8 18.5C8.2 20 9 21 10 21C11 21 11.4 17 12 17C12.6 17 13 21 14 21C15 21 15.8 20 16 18.5C16.5 14.5 18 12 18 8.5C18 5.5 15.5 3 12 3Z"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+      {/* Synced with svastha-one/src/routes/entry.js brandMark */}
+      <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#111413] text-white shadow-xs">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M10.25 6.5h3.5v3.75H17.5v3.5h-3.75v3.75h-3.5v-3.75H6.5v-3.5h3.75V6.5z" fill="currentColor" />
         </svg>
       </span>
-      <span className="font-serif-display text-[22px] font-bold tracking-[-0.02em]">
+      <span className="font-serif-display text-[21px] font-bold tracking-[-0.02em]">
         Svastha One
       </span>
     </Link>
@@ -93,16 +81,20 @@ export function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-40 border-b transition-colors duration-200 ${
+      className={`sticky top-0 z-40 transition-[background-color,border-color,box-shadow] duration-200 ${
         scrolled
-          ? 'border-[var(--line)] bg-[var(--surface)]/92 backdrop-blur-md'
-          : 'border-transparent bg-[var(--bg)]/80 backdrop-blur-sm'
+          ? 'border-b border-white/80 bg-[#F6F8F7]/80 backdrop-blur-xl backdrop-saturate-150 shadow-[0_4px_20px_rgba(17,20,19,0.04)]'
+          : 'border-b border-transparent bg-[#F4F5F4]/72 backdrop-blur-md'
       }`}
     >
       <div className="mx-auto flex h-[68px] max-w-[1320px] items-center justify-between gap-4 px-[clamp(1rem,4vw,3rem)]">
         <BrandLogo />
 
-        <nav aria-label="Primary" className="hidden md:flex items-center gap-7">
+        {/* Centered DentRa Frosted Segmented Pill Nav */}
+        <nav
+          aria-label="Primary"
+          className="hidden md:flex items-center gap-1 rounded-full border border-white/80 bg-[rgba(232,236,234,0.72)] p-1 backdrop-blur-md"
+        >
           {NAV_LINKS.map((link) => {
             const isActive = activeId === link.id;
             return (
@@ -110,28 +102,22 @@ export function Navbar() {
                 key={link.href}
                 href={link.href}
                 aria-current={isActive ? 'location' : undefined}
-                className={`relative py-1 text-sm font-medium transition-colors ${
+                className={`rounded-full px-3.5 py-1.5 text-[13.5px] font-semibold transition-[background-color,color,box-shadow] duration-150 whitespace-nowrap ${
                   isActive
-                    ? 'text-[var(--primary)] font-semibold'
-                    : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
+                    ? 'bg-white text-[#111413] shadow-[0_2px_8px_rgba(17,20,19,0.07)]'
+                    : 'text-[#3A4240] hover:bg-white/50 hover:text-[#111413]'
                 }`}
               >
                 {link.label}
-                {isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-1 h-[2px] bg-[var(--primary)]"
-                  />
-                )}
               </a>
             );
           })}
         </nav>
 
-        <div className="hidden md:flex items-center gap-4">
+        <div className="hidden md:flex items-center gap-3">
           <a
             href="/#contact"
-            className="text-sm font-medium text-[var(--ink-2)] transition-colors hover:text-[var(--ink)]"
+            className="rounded-full px-3 py-1.5 text-sm font-semibold text-[#3A4240] transition-colors hover:text-[#111413]"
           >
             Talk to us
           </a>
@@ -147,7 +133,7 @@ export function Navbar() {
           aria-expanded={mobileOpen}
           aria-controls="mobile-nav-sheet"
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="flex h-10 w-10 items-center justify-center rounded-[4px] border border-[var(--ink)] bg-[var(--surface)] text-[var(--ink)] md:hidden cursor-pointer"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-[rgba(17,20,19,0.12)] bg-white/86 text-[var(--ink)] md:hidden cursor-pointer"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
@@ -157,7 +143,7 @@ export function Navbar() {
         <nav
           id="mobile-nav-sheet"
           aria-label="Mobile"
-          className="border-t border-[var(--line)] bg-[var(--bg)] px-4 pb-5 pt-3 md:hidden"
+          className="border-t border-white/80 bg-[#F6F8F7]/95 backdrop-blur-xl px-4 pb-5 pt-3 md:hidden"
         >
           <div className="flex flex-col gap-1">
             {NAV_LINKS.map((link) => (
@@ -165,7 +151,7 @@ export function Navbar() {
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className="flex min-h-[44px] items-center rounded-[4px] px-3 text-base font-medium text-[var(--ink-2)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]"
+                className="flex min-h-[44px] items-center rounded-full px-4 text-base font-semibold text-[#3A4240] hover:bg-white hover:text-[#111413]"
               >
                 {link.label}
               </a>
@@ -173,7 +159,7 @@ export function Navbar() {
             <a
               href="/#contact"
               onClick={() => setMobileOpen(false)}
-              className="flex min-h-[44px] items-center rounded-[4px] px-3 text-base font-medium text-[var(--ink-2)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]"
+              className="flex min-h-[44px] items-center rounded-full px-4 text-base font-semibold text-[#3A4240] hover:bg-white hover:text-[#111413]"
             >
               Talk to us
             </a>

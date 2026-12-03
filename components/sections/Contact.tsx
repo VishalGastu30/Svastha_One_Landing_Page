@@ -336,7 +336,7 @@ export function Contact() {
         </Reveal>
 
         <Reveal delay={0.08} className="lg:col-span-5">
-          <div className="space-y-6 rounded-[10px] border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8">
+          <div className="glass space-y-6 p-6 sm:p-8">
             <div>
               <h3 className="text-lg font-bold text-[var(--ink)]">
                 Direct ways to reach us
@@ -443,9 +443,9 @@ function ContactField({
 }
 
 function contactInputCls(hasError: boolean) {
-  return `w-full min-h-[46px] rounded-[4px] border bg-[var(--bg)]/50 px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus-visible:outline-2 focus-visible:outline-[var(--primary)] focus-visible:outline-offset-1 font-[inherit] transition-colors ${
+  return `w-full min-h-[46px] rounded-[12px] border bg-white/92 px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus-visible:outline-2 focus-visible:outline-[var(--primary)] focus-visible:outline-offset-1 font-[inherit] transition-colors ${
     hasError
       ? 'border-[var(--error)] bg-[var(--error-soft)]/50'
-      : 'border-[var(--line-strong)]/60 hover:border-[var(--line-strong)]'
+      : 'border-[rgba(17,20,19,0.14)] hover:border-[rgba(17,20,19,0.28)]'
   }`;
 }

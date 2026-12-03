@@ -214,7 +214,7 @@ export function PricingSection() {
         {/* Founding offer banner */}
         {foundingAvailable && (
           <Reveal delay={0.05}>
-            <div className="mt-6 rounded-[10px] border border-[var(--offer)]/30 bg-[var(--offer-soft)] px-5 py-4 sm:flex sm:items-center sm:justify-between sm:gap-4">
+            <div className="mt-6 rounded-[22px] border border-[#92400E]/20 bg-[#FEF3C7]/85 px-5 py-4 sm:flex sm:items-center sm:justify-between sm:gap-4">
               <div>
                 <p className="text-sm font-bold text-[var(--offer)]">
                   Founding clinic offer —{' '}
@@ -230,10 +230,10 @@ export function PricingSection() {
               </div>
               <button
                 type="button"
-                className={`mt-3 sm:mt-0 inline-flex shrink-0 min-h-[40px] items-center rounded-[4px] border px-4 py-2 text-sm font-semibold cursor-pointer transition-colors ${
+                className={`mt-3 sm:mt-0 inline-flex shrink-0 min-h-[40px] items-center rounded-full border px-4 py-2 text-sm font-semibold cursor-pointer transition-colors ${
                   cart.founding
-                    ? 'border-[var(--offer)] bg-[var(--offer)] text-white'
-                    : 'border-[var(--offer)]/45 bg-[var(--surface)] text-[var(--offer)] hover:bg-[var(--surface-muted)]'
+                    ? 'border-[#111413] bg-[#111413] text-white'
+                    : 'border-[#92400E]/35 bg-white/90 text-[var(--offer)] hover:bg-white'
                 }`}
                 onClick={() => updateCart({ founding: !cart.founding })}
                 aria-pressed={cart.founding}
@@ -248,7 +248,7 @@ export function PricingSection() {
           {/* Left Configurator */}
           <div className="space-y-6 lg:col-span-7">
             {/* Unified Practice & Billing Card */}
-            <div className="divide-y divide-[var(--line)] rounded-[10px] border border-[var(--line)] bg-[var(--surface)]">
+            <div className="glass divide-y divide-[var(--line)]">
               <div className="p-5 sm:p-6">
                 <BranchStepper
                   count={cart.branches.length}
@@ -325,7 +325,7 @@ export function PricingSection() {
             <button
               type="button"
               onClick={handleCheckout}
-              className="inline-flex min-h-[44px] items-center rounded-[4px] bg-[var(--primary)] px-5 py-2.5 text-sm font-bold text-white hover:bg-[var(--primary-hover)] active:scale-[0.99] cursor-pointer"
+              className="inline-flex min-h-[44px] items-center rounded-full bg-[#111413] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#262C2A] active:scale-[0.98] cursor-pointer"
             >
               Send my plan
             </button>

@@ -95,9 +95,9 @@ export function Summary({
   } = result;
 
   return (
-    <div className="sticky top-24 overflow-hidden rounded-[10px] border border-[var(--line)] bg-[var(--surface)] shadow-[0_10px_30px_rgba(14,30,39,0.06)]">
+    <div className="glass-strong sticky top-24 overflow-hidden">
       {/* Header Band */}
-      <div className="flex items-center justify-between border-b border-[var(--line)] bg-[var(--surface-muted)] px-6 py-4">
+      <div className="flex items-center justify-between border-b border-[var(--line)] bg-[#F4F5F4]/85 px-6 py-4">
         <div>
           <p className="font-mono-num text-xs font-semibold uppercase tracking-widest text-[var(--ink)]">
             Plan Estimate
@@ -109,7 +109,7 @@ export function Summary({
         <button
           type="button"
           onClick={copyPlanLink}
-          className="inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--line-strong)]/60 bg-[var(--surface)] px-2.5 py-1.5 font-mono-num text-[11px] font-medium text-[var(--ink-2)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)] cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(17,20,19,0.12)] bg-white px-3 py-1.5 font-mono-num text-[11px] font-semibold text-[var(--ink-2)] transition-colors hover:border-[#111413] hover:text-[#111413] cursor-pointer"
         >
           {copied ? (
             <>
@@ -214,10 +214,10 @@ export function Summary({
         )}
 
         {/* Prominent First Invoice Callout */}
-        <div className="mt-4 rounded-[8px] border border-[var(--primary)]/25 bg-[var(--primary-soft)] p-4">
+        <div className="mt-4 rounded-[18px] bg-[#E7F7EE] p-4">
           <div className="flex items-baseline justify-between gap-2">
             <div>
-              <p className="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-[var(--primary)]">
+              <p className="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-[#0E7A50]">
                 Estimated first invoice
               </p>
               <p className="text-[11px] text-[var(--ink-2)]">Includes 18% GST</p>

@@ -150,10 +150,10 @@ export function PlanPicker({
                   return (
                     <label
                       key={planId}
-                      className={`relative flex cursor-pointer flex-col rounded-[10px] border p-5 transition-all duration-150 ${
+                      className={`relative flex cursor-pointer flex-col rounded-[22px] border p-5 transition-[background-color,border-color,box-shadow] duration-150 ${
                         isSelected
-                          ? 'border-[1.5px] border-[var(--primary)] bg-[var(--primary-soft)]/50 shadow-xs'
-                          : 'border-[var(--line)] bg-[var(--surface)] hover:border-[var(--line-strong)]'
+                          ? 'border-[#111413] bg-white shadow-[0_12px_30px_rgba(17,20,19,0.07)]'
+                          : 'border-white/90 bg-white/78 hover:bg-white'
                       }`}
                     >
                       <input
@@ -171,8 +171,8 @@ export function PlanPicker({
                             aria-hidden="true"
                             className={`flex h-5 w-5 items-center justify-center rounded-full border transition-colors ${
                               isSelected
-                                ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
-                                : 'border-[var(--line-strong)] bg-[var(--surface)]'
+                                ? 'border-[#111413] bg-[#111413] text-white'
+                                : 'border-[var(--line-strong)] bg-white'
                             }`}
                           >
                             {isSelected && <Check className="h-3.5 w-3.5" />}
@@ -182,7 +182,7 @@ export function PlanPicker({
                           </span>
                         </div>
                         {planId === 'retain' && (
-                          <Badge tone="primary">Recommended</Badge>
+                          <Badge tone="ok">Recommended</Badge>
                         )}
                       </div>
 

@@ -83,10 +83,10 @@ export function Problem() {
           </div>
         </div>
 
-        {/* Provet-inspired Before vs. After Comparison */}
-        <Reveal delay={0.1}>
-          <div className="mt-16 grid overflow-hidden rounded-2xl border border-[var(--line)] md:grid-cols-2">
-            <div className="bg-[var(--surface-muted)] p-6 sm:p-8">
+        {/* Before vs. After Comparison (DentRa Bento) */}
+        <Reveal delay={0.08}>
+          <div className="mt-16 grid overflow-hidden rounded-[24px] border border-white/85 bg-white/84 shadow-[0_10px_30px_rgba(17,20,19,0.04)] backdrop-blur-md md:grid-cols-2">
+            <div className="bg-[#E8ECEA]/65 p-6 sm:p-8">
               <p className="font-mono-num text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
                 Today&apos;s patchwork
               </p>
@@ -106,7 +106,7 @@ export function Problem() {
               </ul>
             </div>
 
-            <div className="border-t border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8 md:border-t-0 md:border-l">
+            <div className="border-t border-[var(--line)] bg-white/92 p-6 sm:p-8 md:border-t-0 md:border-l">
               <p className="font-mono-num text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
                 With Svastha One
               </p>

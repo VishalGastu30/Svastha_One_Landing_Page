@@ -94,10 +94,10 @@ export function WhatYouGet() {
 
           {/* Retain (Recommended) */}
           <Reveal delay={0.05} className="md:col-span-7">
-            <div className="flex h-full flex-col rounded-[var(--radius-lg)] border border-[var(--primary)]/25 bg-[var(--primary-soft)]/70 p-6 sm:p-7 transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-sm">
+            <div className="flex h-full flex-col rounded-[24px] border border-white/90 bg-[#E7F7EE]/85 p-6 shadow-[0_10px_30px_rgba(17,20,19,0.04)] backdrop-blur-md sm:p-7 transition-transform duration-200 hover:-translate-y-0.5">
               <div className="flex items-center justify-between gap-2">
-                <Repeat className="h-5 w-5 text-[var(--primary)]" aria-hidden="true" />
-                <Badge tone="primary">Recommended</Badge>
+                <Repeat className="h-5 w-5 text-[#0E7A50]" aria-hidden="true" />
+                <Badge tone="ok">Recommended</Badge>
               </div>
               <h3 className="mt-4 text-xl font-bold text-[var(--ink)]">
                 Retain: Bring patients back
@@ -148,7 +148,7 @@ export function WhatYouGet() {
 
           {/* Discover */}
           <Reveal delay={0.08} className="md:col-span-6">
-            <div className="flex h-full flex-col rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface-muted)] p-6 sm:p-7">
+            <div className="glass flex h-full flex-col p-6 sm:p-7">
               <div className="flex items-center justify-between">
                 <Globe className="h-5 w-5 text-[var(--primary)]" aria-hidden="true" />
                 <Badge tone="muted">Add-on</Badge>
@@ -161,9 +161,9 @@ export function WhatYouGet() {
               </p>
 
               <div className="mt-auto pt-5">
-                <div className="flex items-center justify-between gap-3 rounded-[8px] border border-[var(--line)] bg-[var(--surface)] px-3.5 py-3 text-xs">
+                <div className="flex items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-[#F4F5F4]/80 px-3.5 py-3 text-xs">
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] bg-[var(--primary-soft)] text-[var(--primary)]">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--primary-soft)] text-[var(--primary)]">
                       <MapPin className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div>
@@ -185,7 +185,7 @@ export function WhatYouGet() {
 
           {/* Studio */}
           <Reveal delay={0.12} className="md:col-span-6">
-            <div className="flex h-full flex-col rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface-muted)] p-6 sm:p-7">
+            <div className="glass flex h-full flex-col p-6 sm:p-7">
               <div className="flex items-center justify-between">
                 <Video className="h-5 w-5 text-[var(--primary)]" aria-hidden="true" />
                 <Badge tone="muted">Add-on</Badge>
@@ -199,9 +199,9 @@ export function WhatYouGet() {
               </p>
 
               <div className="mt-auto pt-5">
-                <div className="flex items-center justify-between gap-3 rounded-[8px] border border-[var(--line)] bg-[var(--surface)] px-3.5 py-3 text-xs">
+                <div className="flex items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-[#F4F5F4]/80 px-3.5 py-3 text-xs">
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border border-[var(--offer)]/25 bg-[var(--offer-soft)] text-[var(--offer)]">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--offer-soft)] text-[var(--offer)]">
                       <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div>
@@ -224,7 +224,7 @@ export function WhatYouGet() {
 
         {/* Free with every plan strip */}
         <Reveal delay={0.15}>
-          <div className="mt-6 overflow-hidden rounded-[10px] border border-[var(--line)] bg-[var(--surface)]">
+          <div className="glass mt-6 overflow-hidden">
             <div className="border-b border-[var(--line)] px-6 py-3">
               <p className="eyebrow">
                 Included free with every plan
@@ -234,7 +234,7 @@ export function WhatYouGet() {
               {FREE_ITEMS.map((item) => (
                 <li
                   key={item}
-                  className="flex items-start gap-2.5 bg-[var(--surface)] p-5 text-sm font-medium text-[var(--ink)]"
+                  className="flex items-start gap-2.5 bg-white/90 p-5 text-sm font-medium text-[var(--ink)]"
                 >
                   <Check
                     className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]"

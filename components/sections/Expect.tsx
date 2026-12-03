@@ -40,7 +40,7 @@ export function Expect() {
   const reduced = useReducedMotion();
 
   return (
-    <section className="border-t border-[var(--line)] bg-[var(--surface)] py-16 sm:py-24 lg:py-28">
+    <section className="border-t border-[var(--line)] bg-white/75 py-16 sm:py-24 lg:py-28">
       <div className="mx-auto max-w-[1320px] px-[clamp(1rem,4vw,3rem)]">
         <Reveal>
           <div className="max-w-2xl">
@@ -60,14 +60,14 @@ export function Expect() {
           <div aria-hidden="true" className="hidden lg:block absolute top-5 left-5 right-5 h-px bg-[var(--line)]" />
           <motion.div
             aria-hidden="true"
-            className="hidden lg:block absolute top-[19px] left-5 right-5 h-[3px] origin-left bg-[var(--primary)]"
+            className="hidden lg:block absolute top-[19px] left-5 right-5 h-[3px] origin-left rounded-full bg-[#1EC98B]"
             initial={reduced ? false : { scaleX: 0 }}
             whileInView={{ scaleX: 1 }}
-            viewport={{ once: true, margin: '-120px' }}
-            transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
           />
 
-          <div className="no-scrollbar -mx-4 flex items-stretch snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0">
+          <div className="no-scrollbar -mx-4 flex items-stretch snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0">
             {STAGES.map((stage, idx) => {
               const isSelected = activeIdx === idx;
               return (
@@ -82,8 +82,8 @@ export function Expect() {
                     <span
                       className={`relative z-10 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border font-mono-num text-xs font-semibold transition-colors ${
                         isSelected
-                          ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
-                          : 'border-[var(--line-strong)] bg-[var(--surface)] text-[var(--primary)] group-hover:border-[var(--primary)]'
+                          ? 'border-[#111413] bg-[#111413] text-white'
+                          : 'border-[rgba(17,20,19,0.16)] bg-white text-[var(--ink)] group-hover:border-[#111413]'
                       }`}
                     >
                       {stage.code}
@@ -95,10 +95,10 @@ export function Expect() {
                   </div>
 
                   <div
-                    className={`flex min-h-[230px] flex-1 flex-col rounded-[10px] border p-6 transition-all duration-150 ${
+                    className={`flex min-h-[230px] flex-1 flex-col rounded-[22px] border p-6 transition-[background-color,border-color,box-shadow] duration-150 ${
                       isSelected
-                        ? 'border-[var(--primary)] bg-[var(--bg)] shadow-xs'
-                        : 'border-[var(--line)] bg-[var(--surface)] hover:border-[var(--line-strong)]'
+                        ? 'border-white bg-[#E7F7EE]/85 shadow-[0_12px_30px_rgba(17,20,19,0.06)]'
+                        : 'border-[var(--line)] bg-white/86 hover:border-[var(--line-strong)]'
                     }`}
                   >
                     <p className="font-mono-num text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">

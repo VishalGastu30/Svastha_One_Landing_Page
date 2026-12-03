@@ -4,21 +4,26 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
-  CalendarCheck2,
+  Calendar,
   Check,
   CheckCheck,
   ClipboardList,
-  LayoutDashboard,
-  MessageCircle,
+  FileText,
   Phone,
   RotateCcw,
-  Stethoscope,
+  ShieldCheck,
 } from 'lucide-react';
 import { Reveal } from '@/components/ui/Reveal';
-import { AppFrame } from '@/components/demo/AppFrame';
+import { AppFrame, type AppFrameNavItem } from '@/components/demo/AppFrame';
 import { QueueBoard, type QueuePatient } from '@/components/demo/QueueBoard';
+import {
+  Odontogram3D,
+  TOOTH_CONDITIONS,
+  type ToothCondition,
+} from '@/components/demo/Odontogram3D';
+import { TodayBento } from '@/components/demo/TodayBento';
 
-type Screen = 'today' | 'queue' | 'calls' | 'whatsapp' | 'chart';
+type Screen = 'today' | 'queue' | 'calls' | 'chart' | 'whatsapp' | 'patient';
 
 interface Task {
   id: string;
@@ -58,23 +63,14 @@ const INITIAL_MSGS: Msg[] = [
   },
 ];
 
-const CONDITIONS = [
-  { key: 'healthy', label: 'Healthy' },
-  { key: 'cavity', label: 'Cavity' },
-  { key: 'filled', label: 'Filled' },
-  { key: 'rct_needed', label: 'Root canal needed' },
-  { key: 'rct_done', label: 'Root canal done' },
-  { key: 'crown', label: 'Crown' },
-  { key: 'missing', label: 'Missing' },
-] as const;
-type Condition = (typeof CONDITIONS)[number]['key'];
-
-const MARK: Record<Condition, string> = {
-  healthy: '', cavity: '●', filled: '■', rct_needed: '!', rct_done: '✓', crown: '▲', missing: '×',
+const INITIAL_TEETH: Record<string, ToothCondition> = {
+  '16': 'rct_needed',
+  '26': 'crown',
+  '36': 'rct_done',
+  '46': 'filled',
+  '47': 'cavity',
+  '48': 'missing',
 };
-
-const UPPER = ['18', '17', '16', '15', '14', '13', '12', '11'];
-const LOWER = ['48', '47', '46', '45', '44', '43', '42', '41'];
 
 const QUICK_REPLIES: { id: string; label: string }[] = [
   { id: 'timing', label: 'What are your timings today?' },
@@ -82,33 +78,26 @@ const QUICK_REPLIES: { id: string; label: string }[] = [
   { id: 'pain', label: 'My tooth is swelling after the root canal' },
 ];
 
-const NAV: { key: Screen; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { key: 'today', label: 'Today', icon: LayoutDashboard },
-  { key: 'queue', label: 'Queue', icon: CalendarCheck2 },
-  { key: 'calls', label: 'Call today', icon: Phone },
-  { key: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
-  { key: 'chart', label: 'Dental chart', icon: Stethoscope },
-];
-
-const BARS = [
-  { label: 'Wk 1', value: 8200 },
-  { label: 'Wk 2', value: 14600 },
-  { label: 'Wk 3', value: 21900 },
-  { label: 'Wk 4', value: 42500 },
-];
-
-const rupees = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+const STATUS_CHIP: Record<QueuePatient['status'], { label: string; tone: string }> = {
+  booked: { label: 'Booked', tone: 'accent' },
+  arrived: { label: 'Waiting', tone: 'warn' },
+  in_consult: { label: 'In consult', tone: 'accent' },
+  done: { label: 'Done', tone: 'ok' },
+};
 
 export function LiveDemo() {
   const reduced = useReducedMotion();
   const [screen, setScreen] = useState<Screen>('queue');
+  const [roleView, setRoleView] = useState<'business' | 'chairside'>('business');
+  const [queueView, setQueueView] = useState<'board' | 'list'>('board');
   const [queue, setQueue] = useState<QueuePatient[]>(INITIAL_QUEUE);
   const [tasks, setTasks] = useState<Task[]>(INITIAL_TASKS);
   const [msgs, setMsgs] = useState<Msg[]>(INITIAL_MSGS);
   const [typing, setTyping] = useState(false);
   const [reminders, setReminders] = useState(0);
-  const [teeth, setTeeth] = useState<Record<string, Condition>>({ '16': 'rct_needed', '26': 'healthy', '46': 'filled', '47': 'cavity' });
-  const [selTooth, setSelTooth] = useState<string | null>('16');
+  const [dentition, setDentition] = useState<'adult' | 'primary'>('adult');
+  const [teeth, setTeeth] = useState<Record<string, ToothCondition>>(INITIAL_TEETH);
+  const [selTooth, setSelTooth] = useState<string>('16');
   const [toast, setToast] = useState<string | null>(null);
   const [steps, setSteps] = useState({ arrived: false, started: false, finished: false, asked: false });
   const timers = useRef<number[]>([]);
@@ -137,10 +126,13 @@ export function LiveDemo() {
     timers.current.push(id);
   }, []);
 
-  const flash = useCallback((text: string) => {
-    setToast(text);
-    later(() => setToast((cur) => (cur === text ? null : cur)), 3600);
-  }, [later]);
+  const flash = useCallback(
+    (text: string) => {
+      setToast(text);
+      later(() => setToast((cur) => (cur === text ? null : cur)), 3400);
+    },
+    [later]
+  );
 
   const reset = () => {
     clearTimers();
@@ -151,18 +143,23 @@ export function LiveDemo() {
     setReminders(0);
     setSteps({ arrived: false, started: false, finished: false, asked: false });
     setToast(null);
-    setTeeth({ '16': 'rct_needed', '26': 'healthy', '46': 'filled', '47': 'cavity' });
+    setDentition('adult');
+    setTeeth(INITIAL_TEETH);
     setSelTooth('16');
+    setQueueView('board');
+    setRoleView('business');
   };
 
   const advance = (id: string) => {
     const p = queue.find((x) => x.id === id);
     if (!p) return;
-    const nextStatus = { booked: 'arrived', arrived: 'in_consult', in_consult: 'done', done: 'done' }[p.status] as QueuePatient['status'];
+    const nextStatus = { booked: 'arrived', arrived: 'in_consult', in_consult: 'done', done: 'done' }[
+      p.status
+    ] as QueuePatient['status'];
     setQueue((q) => q.map((x) => (x.id === id ? { ...x, status: nextStatus } : x)));
 
     if (nextStatus === 'arrived') {
-      flash(`${p.name} is waiting. The front desk sees it straight away.`);
+      flash(`${p.name} is waiting. The front desk and queue drawer update immediately.`);
       if (id === 'asha') setSteps((s) => ({ ...s, arrived: true }));
     }
     if (nextStatus === 'in_consult') {
@@ -198,7 +195,7 @@ export function LiveDemo() {
             note: 'Reminder queued for the day before',
           },
         ]);
-        flash('Visit finished. Next sitting booked and a WhatsApp reminder is queued.');
+        flash('Visit finished. Sitting 3 booked and WhatsApp reminder queued.');
       } else {
         flash(`${p.name}'s visit is finished and added to the record.`);
       }
@@ -246,26 +243,47 @@ export function LiveDemo() {
             note: 'Clinical question: handed to staff',
           },
         ]);
-        setTasks((t) => (t.some((x) => x.id === 'flag') ? t : [{ id: 'flag', name: 'Lata N.', kind: 'Post-op flag', note: 'Reported swelling after root canal. Call first.', urgent: true }, ...t]));
+        setTasks((t) =>
+          t.some((x) => x.id === 'flag')
+            ? t
+            : [
+                {
+                  id: 'flag',
+                  name: 'Lata N.',
+                  kind: 'Post-op flag',
+                  note: 'Reported swelling after root canal. Call first.',
+                  urgent: true,
+                },
+                ...t,
+              ]
+        );
         flash('Flagged. It is now at the top of Call today.');
       }
       setSteps((s) => ({ ...s, asked: true }));
-    }, reduced ? 100 : 950);
+    }, reduced ? 100 : 850);
   };
 
-  const setCondition = (c: Condition) => {
-    if (!selTooth) return;
+  const setCondition = (c: ToothCondition) => {
     setTeeth((t) => ({ ...t, [selTooth]: c }));
   };
 
   const needsAttention = Object.values(teeth).filter((c) => c === 'rct_needed' || c === 'cavity').length;
   const waiting = queue.filter((p) => p.status === 'arrived').length;
-  const seen = queue.filter((p) => p.status === 'done').length;
+  const nextUp = queue.find((p) => p.status === 'arrived');
+
+  const navItems: AppFrameNavItem[] = [
+    { key: 'today', label: 'Today' },
+    { key: 'queue', label: 'Queue', count: waiting },
+    { key: 'calls', label: 'Call today', count: tasks.length },
+    { key: 'chart', label: '3D Chart' },
+    { key: 'whatsapp', label: 'WhatsApp' },
+    { key: 'patient', label: 'Patient app' },
+  ];
 
   const guide = useMemo(
     () => [
       { done: steps.arrived, text: 'On Queue, mark Asha as arrived', go: 'queue' as Screen },
-      { done: steps.started, text: 'Start her consult', go: 'queue' as Screen },
+      { done: steps.started, text: 'Start her consult (or click Call next)', go: 'queue' as Screen },
       { done: steps.finished, text: 'Finish the visit and watch the reminder queue', go: 'queue' as Screen },
       { done: steps.asked, text: 'In WhatsApp, send the swelling message', go: 'whatsapp' as Screen },
     ],
@@ -273,31 +291,33 @@ export function LiveDemo() {
   );
   const nextStep = guide.findIndex((g) => !g.done);
 
+  const selectedCond = teeth[selTooth] || 'healthy';
+  const selectedCondMeta = TOOTH_CONDITIONS.find((x) => x.key === selectedCond)!;
+
   return (
-    <section id="demo" className="relative scroll-mt-20 overflow-hidden bg-[var(--ink)] py-20 text-[var(--surface)] sm:py-28">
+    <section id="demo" className="relative scroll-mt-20 overflow-hidden bg-[#111413] py-20 text-white sm:py-28">
       <div aria-hidden="true" className="hairline-grid-dark pointer-events-none absolute inset-0 opacity-70" />
       <div className="relative mx-auto max-w-[1320px] px-[clamp(1rem,4vw,3rem)]">
         <Reveal>
           <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7">
-              <p className="font-mono-num text-[11.5px] font-medium uppercase tracking-[0.08em] text-[#9DB4F5]">
-                Live demo · Sample clinic
+              <p className="font-mono-num text-[11.5px] font-medium uppercase tracking-[0.08em] text-[#1EC98B]">
+                Live demo · 1:1 Svastha One workspace
               </p>
               <h2 className="mt-3 text-[clamp(2rem,4.4vw,3.5rem)] font-semibold leading-[1.04] tracking-[-0.025em]">
                 Don’t take our word for it.{' '}
-                <span className="text-[#9DB4F5]">Run the front desk.</span>
+                <span className="text-[#D4E82C]">Run the real workspace.</span>
               </h2>
             </div>
             <p className="max-w-md text-base text-[#C5D1D6] lg:col-span-5 lg:justify-self-end">
-              This is the real Svastha One screen layout with made-up patients. Move people through the queue, send a
-              WhatsApp, flag a problem. Nothing leaves this page.
+              Exact DentRa Bento layout, 3D WebGL tooth chart, live queue drawer, WhatsApp triage, and Patient Portal. Nothing leaves this page.
             </p>
           </div>
         </Reveal>
 
         {/* Guided steps */}
-        <Reveal delay={0.05}>
-          <ol className="mt-8 grid gap-px overflow-hidden rounded-[10px] border border-[rgba(248,250,250,0.16)] bg-[rgba(248,250,250,0.16)] sm:grid-cols-2 lg:grid-cols-4" aria-label="Try this">
+        <Reveal delay={0.04}>
+          <ol className="mt-8 grid gap-2 sm:grid-cols-2 lg:grid-cols-4" aria-label="Try this">
             {guide.map((g, i) => {
               const current = i === nextStep;
               return (
@@ -305,22 +325,30 @@ export function LiveDemo() {
                   <button
                     type="button"
                     onClick={() => setScreen(g.go)}
-                    className={`flex h-full w-full cursor-pointer items-start gap-3 px-4 py-3.5 text-left transition-colors ${
-                      g.done ? 'bg-[#0f2a22]' : current ? 'bg-[#16303d]' : 'bg-[var(--ink)] hover:bg-[#16303d]'
+                    className={`flex h-full w-full cursor-pointer items-start gap-3 rounded-[16px] border px-4 py-3.5 text-left transition-colors ${
+                      g.done
+                        ? 'border-[#1EC98B]/40 bg-[#0E2920]'
+                        : current
+                          ? 'border-[#D4E82C]/60 bg-[#1B2220]'
+                          : 'border-white/12 bg-white/5 hover:bg-white/10'
                     }`}
                   >
                     <span
-                      className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border font-mono-num text-[10.5px] ${
+                      className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono-num text-[10.5px] font-bold ${
                         g.done
-                          ? 'border-[#4ADE80] bg-[#4ADE80] text-[var(--ink)]'
+                          ? 'bg-[#1EC98B] text-[#111413]'
                           : current
-                            ? 'border-[#9DB4F5] text-[#9DB4F5]'
-                            : 'border-[rgba(248,250,250,0.3)] text-[#8FA3AD]'
+                            ? 'bg-[#D4E82C] text-[#111413]'
+                            : 'border border-white/30 text-[#9AA8A3]'
                       }`}
                     >
                       {g.done ? <Check className="h-3 w-3" aria-hidden="true" /> : i + 1}
                     </span>
-                    <span className={`text-[13.5px] leading-snug ${g.done ? 'text-[#8FA3AD] line-through decoration-[rgba(248,250,250,0.3)]' : 'text-[var(--surface)]'}`}>
+                    <span
+                      className={`text-[13.5px] leading-snug ${
+                        g.done ? 'text-[#9AA8A3] line-through decoration-white/30' : 'text-white'
+                      }`}
+                    >
                       {g.text}
                     </span>
                   </button>
@@ -336,32 +364,40 @@ export function LiveDemo() {
               initial={reduced ? false : { opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#4ADE80]/35 bg-[#0f2a22] px-4 py-3 text-sm text-[var(--surface)]"
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[#1EC98B]/35 bg-[#0E2920] px-4 py-3 text-sm text-white"
             >
               <span className="flex items-center gap-2 font-medium">
-                <Check className="h-4 w-4 text-[#4ADE80]" aria-hidden="true" />
-                You just ran a full morning at the front desk. Try the{' '}
+                <Check className="h-4 w-4 text-[#1EC98B]" aria-hidden="true" />
+                You ran a full morning at the front desk. Try the{' '}
                 <button
                   type="button"
                   onClick={() => setScreen('chart')}
-                  className="font-bold text-[#9DB4F5] underline underline-offset-4 hover:text-white cursor-pointer"
+                  className="cursor-pointer font-bold text-[#D4E82C] underline underline-offset-4 hover:text-white"
                 >
-                  Dental chart
+                  3D Tooth Chart
+                </button>
+                ,{' '}
+                <button
+                  type="button"
+                  onClick={() => setScreen('today')}
+                  className="cursor-pointer font-bold text-[#D4E82C] underline underline-offset-4 hover:text-white"
+                >
+                  Today&apos;s Bento KPIs
                 </button>{' '}
                 or{' '}
                 <button
                   type="button"
-                  onClick={() => setScreen('today')}
-                  className="font-bold text-[#9DB4F5] underline underline-offset-4 hover:text-white cursor-pointer"
+                  onClick={() => setScreen('patient')}
+                  className="cursor-pointer font-bold text-[#D4E82C] underline underline-offset-4 hover:text-white"
                 >
-                  Today&apos;s summary
+                  Patient Portal
                 </button>
                 .
               </span>
               <a
                 href="#pricing"
-                className="inline-flex items-center gap-1.5 font-mono-num text-xs font-semibold uppercase tracking-wider text-[#4ADE80] hover:underline underline-offset-4"
+                className="inline-flex items-center gap-1.5 font-mono-num text-xs font-semibold uppercase tracking-wider text-[#1EC98B] hover:underline underline-offset-4"
               >
                 <span>Build your plan</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -370,183 +406,316 @@ export function LiveDemo() {
           )}
         </AnimatePresence>
 
-        <Reveal delay={0.1}>
+        <Reveal delay={0.08}>
           <div className="relative mt-6">
             <AppFrame
-              sidebar={
-                <nav
-                  aria-label="Demo screens"
-                  className="sv-nav no-scrollbar flex shrink-0 gap-1 overflow-x-auto border-b border-[var(--line)] bg-[var(--surface)] p-2 md:w-[188px] md:flex-col md:gap-0 md:border-b-0 md:border-r md:p-3"
+              navItems={navItems}
+              activeKey={screen}
+              onSelectNav={(k) => setScreen(k as Screen)}
+              railPatients={queue}
+              onAdvanceRail={advance}
+              alerts={tasks.map((t) => ({ label: `${t.name} · ${t.kind}`, target: 'calls' }))}
+              rightExtra={
+                <button
+                  type="button"
+                  onClick={reset}
+                  className="sv-btn quiet !min-h-[30px] !px-2.5 !text-[11.5px]"
+                  title="Reset demo state"
                 >
-                  <div className="brand hidden px-2 pb-2 pt-1 md:block">Svastha One</div>
-                  <h4 className="hidden md:block">Daily</h4>
-                  {NAV.map((n) => {
-                    const Icon = n.icon;
-                    const count = n.key === 'calls' ? tasks.length : n.key === 'queue' ? waiting : 0;
-                    return (
-                      <button
-                        key={n.key}
-                        type="button"
-                        aria-current={screen === n.key ? 'page' : undefined}
-                        onClick={() => setScreen(n.key)}
-                        className="!w-auto whitespace-nowrap md:!w-full"
-                      >
-                        <Icon />
-                        <span>{n.label}</span>
-                        {count > 0 && (
-                          <span className="ml-auto rounded-full bg-[var(--error)] px-1.5 py-[3px] font-mono-num text-[10px] leading-none text-white">
-                            {count}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                  <button type="button" onClick={reset} className="!w-auto whitespace-nowrap text-[var(--muted)] md:!mt-auto md:!w-full md:!pt-6">
-                    <RotateCcw />
-                    <span>Reset demo</span>
-                  </button>
-                </nav>
+                  <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                  <span className="hidden sm:inline">Reset</span>
+                </button>
               }
             >
-              <div className="relative min-h-[470px] p-3 sm:p-5">
+              <div className="relative min-h-[520px] p-4 sm:p-6">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={screen}
-                    initial={reduced ? false : { opacity: 0, y: 8 }}
+                    initial={reduced ? false : { opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={reduced ? undefined : { opacity: 0, y: -6 }}
-                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    exit={reduced ? undefined : { opacity: 0, y: -4 }}
+                    transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
                   >
                     {screen === 'today' && (
-                      <div>
-                        <PageHead title="Today" sub="Sunrise Dental, Branch 1. Sample numbers that react to what you do." />
-                        <div className="mt-4 grid grid-cols-2 overflow-hidden rounded-[10px] border border-[var(--line)] lg:grid-cols-4">
-                          <div className="sv-stat"><span className="label">Seen today</span><b>{seen}</b><small>of {queue.length} booked</small></div>
-                          <div className="sv-stat hot"><span className="label">Waiting</span><b>{waiting}</b><small>in the chair queue</small></div>
-                          <div className="sv-stat"><span className="label">Reminders queued</span><b>{reminders}</b><small>WhatsApp, automatic</small></div>
-                          <div className="sv-stat good"><span className="label">Recovered, 30 days</span><b>{rupees(42500)}</b><small>sample figure</small></div>
-                        </div>
-                        <div className="mt-5 rounded-[10px] border border-[var(--line)] bg-[var(--surface)] p-4">
-                          <div className="flex items-baseline justify-between">
-                            <span className="sv-label">Revenue from returned patients</span>
-                            <span className="chip warn">Sample</span>
-                          </div>
-                          <div className="mt-4 grid gap-2.5">
-                            {BARS.map((b) => (
-                              <div key={b.label} className="grid grid-cols-[44px_1fr] items-center gap-3 text-[12.5px]">
-                                <span className="font-mono-num text-[var(--muted)]">{b.label}</span>
-                                <div className="sv-bar">
-                                  <i style={{ width: `${(b.value / 42500) * 100}%` }} />
-                                  <span className="font-mono-num absolute left-2 top-1/2 -translate-y-1/2 text-[11.5px] text-white">{rupees(b.value)}</span>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
+                      <TodayBento
+                        queue={queue}
+                        reminders={reminders}
+                        roleView={roleView}
+                        onRoleViewChange={setRoleView}
+                        onOpenScreen={(s) => setScreen(s)}
+                      />
                     )}
 
                     {screen === 'queue' && (
-                      <div>
-                        <PageHead title="Queue" sub="Move patients through the clinic. The next patient is told when a consult starts." />
-                        <div className="mt-4">
+                      <div className="space-y-4">
+                        <div className="flex flex-wrap items-end justify-between gap-3">
+                          <div>
+                            <h3 className="text-[20px] font-semibold leading-tight tracking-[-0.015em] text-[#111413]">
+                              Queue
+                            </h3>
+                            <p className="mt-0.5 max-w-[62ch] text-[13px] text-[var(--muted)]">
+                              Move patients through the clinic. The next waiting patient gets a &ldquo;you are next&rdquo; WhatsApp message when a consult starts.
+                            </p>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <div className="inline-flex rounded-full bg-[#E8ECEA]/80 p-0.5 text-xs font-semibold">
+                              <button
+                                type="button"
+                                onClick={() => setQueueView('board')}
+                                className={`cursor-pointer rounded-full px-3 py-1 transition-colors ${
+                                  queueView === 'board' ? 'bg-white text-[#111413] shadow-2xs' : 'text-[#3A4240]'
+                                }`}
+                              >
+                                Board
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setQueueView('list')}
+                                className={`cursor-pointer rounded-full px-3 py-1 transition-colors ${
+                                  queueView === 'list' ? 'bg-white text-[#111413] shadow-2xs' : 'text-[#3A4240]'
+                                }`}
+                              >
+                                List
+                              </button>
+                            </div>
+                            {nextUp && (
+                              <button
+                                type="button"
+                                onClick={() => advance(nextUp.id)}
+                                className="sv-btn primary"
+                              >
+                                Call next: {nextUp.name}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        {queueView === 'board' ? (
                           <QueueBoard
                             patients={queue}
                             onAdvance={advance}
                             highlightId={nextStep >= 0 && nextStep < 3 ? 'asha' : null}
                           />
-                        </div>
+                        ) : (
+                          <div className="overflow-x-auto rounded-[20px] bg-white/88 shadow-xs">
+                            <table className="w-full text-left text-sm">
+                              <thead>
+                                <tr className="border-b border-black/8 bg-[#F4F5F4]/80 text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">
+                                  <th className="px-4 py-3">Time</th>
+                                  <th className="px-4 py-3">Patient</th>
+                                  <th className="px-4 py-3">Reason</th>
+                                  <th className="px-4 py-3">Status</th>
+                                  <th className="px-4 py-3 text-right">Action</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {queue.map((p) => {
+                                  const meta = STATUS_CHIP[p.status];
+                                  const act =
+                                    p.status === 'booked'
+                                      ? 'Arrived'
+                                      : p.status === 'arrived'
+                                        ? 'Start consult'
+                                        : p.status === 'in_consult'
+                                          ? 'Finish visit'
+                                          : null;
+                                  return (
+                                    <tr key={p.id} className="border-b border-black/5 last:border-0 hover:bg-[#E7F7EE]/45">
+                                      <td className="px-4 py-3 font-mono-num text-xs text-[var(--muted)]">{p.time}</td>
+                                      <td className="px-4 py-3 font-bold text-[#111413]">{p.name}</td>
+                                      <td className="px-4 py-3 text-xs text-[var(--ink-2)]">{p.reason}</td>
+                                      <td className="px-4 py-3">
+                                        <span className={`chip ${meta.tone}`}>{meta.label}</span>
+                                      </td>
+                                      <td className="px-4 py-3 text-right">
+                                        {act ? (
+                                          <button
+                                            type="button"
+                                            onClick={() => advance(p.id)}
+                                            className={`sv-btn !min-h-[28px] !px-3 !text-xs ${
+                                              p.status === 'booked' ? 'quiet' : 'primary'
+                                            }`}
+                                          >
+                                            {act}
+                                          </button>
+                                        ) : (
+                                          <span className="text-xs text-[var(--muted)]">Completed</span>
+                                        )}
+                                      </td>
+                                    </tr>
+                                  );
+                                })}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
                       </div>
                     )}
 
                     {screen === 'calls' && (
-                      <div>
-                        <PageHead title="Call today" sub="Only the exceptions: no reply, lapsed, or pain after a procedure." />
-                        <div className="mt-4 overflow-hidden rounded-[10px] border border-[var(--line)]">
+                      <div className="space-y-4">
+                        <PageHead
+                          title="Call today"
+                          sub="Only the exceptions: no reply, lapsed recall, or pain/swelling after a procedure."
+                        />
+                        <div className="space-y-2.5">
                           <AnimatePresence initial={false}>
                             {tasks.map((t) => (
                               <motion.div
                                 key={t.id}
-                                layout={!reduced}
-                                initial={reduced ? false : { opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: 'auto' }}
-                                exit={{ opacity: 0, height: 0 }}
-                                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                                style={{ overflow: 'hidden' }}
+                                initial={reduced ? false : { opacity: 0, y: 6 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={reduced ? undefined : { opacity: 0, x: 12 }}
+                                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                                className={`call-card ${t.urgent ? 'urgent' : ''}`}
                               >
-                                <div className={`call-card ${t.urgent ? 'urgent' : ''}`}>
-                                  <div className="min-w-0">
-                                    <div className="flex flex-wrap items-center gap-2 font-bold">
-                                      {t.name}
-                                      <span className={`chip ${t.urgent ? 'alert' : 'warn'}`}>{t.kind}</span>
-                                    </div>
-                                    <p className="mt-0.5 text-[13px] text-[var(--muted)]">{t.note}</p>
+                                <div className="min-w-0">
+                                  <div className="flex flex-wrap items-center gap-2 font-bold text-[#111413]">
+                                    <span>{t.name}</span>
+                                    <span className={`chip ${t.urgent ? 'alert' : 'warn'}`}>{t.kind}</span>
                                   </div>
-                                  <div className="flex gap-2">
-                                    <button type="button" className="sv-btn primary" onClick={() => flash(`Calling ${t.name}…`)}>
-                                      <Phone className="h-3.5 w-3.5" aria-hidden="true" /> Call
-                                    </button>
-                                    <button
-                                      type="button"
-                                      className="sv-btn"
-                                      onClick={() => setTasks((all) => all.filter((x) => x.id !== t.id))}
-                                    >
-                                      <Check className="h-3.5 w-3.5" aria-hidden="true" /> Done
-                                    </button>
-                                  </div>
+                                  <p className="mt-1 text-[13px] text-[var(--muted)]">{t.note}</p>
+                                </div>
+                                <div className="flex gap-2">
+                                  <button type="button" className="sv-btn primary" onClick={() => flash(`Calling ${t.name}…`)}>
+                                    <Phone className="h-3.5 w-3.5" aria-hidden="true" /> Call
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="sv-btn"
+                                    onClick={() => setTasks((all) => all.filter((x) => x.id !== t.id))}
+                                  >
+                                    <Check className="h-3.5 w-3.5" aria-hidden="true" /> Done
+                                  </button>
                                 </div>
                               </motion.div>
                             ))}
                           </AnimatePresence>
                           {tasks.length === 0 && (
-                            <p className="bg-[var(--success-soft)] px-4 py-8 text-center text-[14px] font-bold text-[var(--success)]">
-                              Nobody to call. Every patient is on track.
-                            </p>
+                            <div className="b-card bg-[#E3F9EE]/80 py-10 text-center">
+                              <p className="text-sm font-bold text-[#0E7A50]">
+                                Nobody to call. Every patient is on track.
+                              </p>
+                            </div>
                           )}
                         </div>
                       </div>
                     )}
 
+                    {screen === 'chart' && (
+                      <div className="space-y-4">
+                        <PageHead
+                          title="Dental chart (3D Odontogram)"
+                          sub="Rotate, zoom, or tap any tooth in 3D WebGL (FDI notation), then update its clinical condition."
+                        />
+                        <div className="grid gap-4 lg:grid-cols-12">
+                          <div className="lg:col-span-8">
+                            <Odontogram3D
+                              dentition={dentition}
+                              onDentitionChange={(d) => {
+                                setDentition(d);
+                                setSelTooth(d === 'primary' ? '55' : '16');
+                              }}
+                              teeth={teeth}
+                              selectedCode={selTooth}
+                              onSelectTooth={setSelTooth}
+                            />
+                          </div>
+                          <div className="b-card flex flex-col justify-between gap-4 lg:col-span-4">
+                            <div>
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="sv-label">Selected tooth</span>
+                                <span className="chip accent">FDI {selTooth}</span>
+                              </div>
+                              <h4 className="mt-2 text-lg font-semibold text-[#111413]">
+                                Tooth {selTooth} · {selectedCondMeta.label}
+                              </h4>
+                              <p className="mt-1 text-xs text-[var(--muted)]">
+                                Set condition (updates 3D enamel &amp; root shading live):
+                              </p>
+                              <div className="mt-3 flex flex-wrap gap-1.5">
+                                {TOOTH_CONDITIONS.map((c) => (
+                                  <button
+                                    key={c.key}
+                                    type="button"
+                                    onClick={() => setCondition(c.key)}
+                                    className={`sv-btn !min-h-[28px] !px-2.5 !text-[11.5px] ${
+                                      selectedCond === c.key ? 'primary' : 'quiet'
+                                    }`}
+                                  >
+                                    {c.label}
+                                  </button>
+                                ))}
+                              </div>
+                              {selectedCond === 'rct_needed' && (
+                                <div className="mt-3 rounded-[14px] bg-[#E8EEFD] p-3 text-xs text-[#111413]">
+                                  <strong>Root canal plan:</strong> Usually 2–3 sittings. Each sitting gets its own WhatsApp reminder automatically.
+                                </div>
+                              )}
+                            </div>
+                            <p className="flex items-center gap-2 border-t border-black/8 pt-3 text-xs text-[var(--muted)]">
+                              <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
+                              {needsAttention} {needsAttention === 1 ? 'tooth needs' : 'teeth need'} attention in chart.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
                     {screen === 'whatsapp' && (
-                      <div>
-                        <PageHead title="WhatsApp" sub="Pretend to be a patient. Timings and fees are answered; anything clinical goes to a person." />
-                        <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_260px]">
-                          <div ref={threadRef} className="flex max-h-[340px] min-h-[300px] flex-col gap-2 overflow-y-auto rounded-[10px] border border-[var(--line)] bg-[var(--surface-muted)] p-3" aria-live="polite">
+                      <div className="space-y-4">
+                        <PageHead
+                          title="WhatsApp"
+                          sub="Pretend to be a patient. Timings and fees are answered automatically; anything clinical goes to Call today."
+                        />
+                        <div className="grid gap-4 lg:grid-cols-[1fr_260px]">
+                          <div
+                            ref={threadRef}
+                            className="flex max-h-[360px] min-h-[320px] flex-col gap-2.5 overflow-y-auto rounded-[20px] bg-[#E8ECEA]/65 p-4"
+                            aria-live="polite"
+                          >
                             {msgs.map((m) => (
-                              <motion.div
+                              <div
                                 key={m.id}
-                                initial={reduced ? false : { opacity: 0, y: 8 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
                                 className={`bub ${m.from === 'clinic' ? 'out' : ''}`}
                               >
-                                <p>{m.text}</p>
+                                <p className="text-[#111413]">{m.text}</p>
                                 <div className="mt-1.5 flex items-center justify-between gap-3">
-                                  <span className="font-mono-num text-[10.5px] uppercase tracking-[0.04em] text-[var(--muted)]">
+                                  <span className="font-mono-num text-[10px] uppercase tracking-[0.04em] text-[var(--muted)]">
                                     {m.note ?? 'Patient message'}
                                   </span>
                                   <span className="font-mono-num inline-flex items-center gap-1 text-[10px] text-[var(--muted)]">
                                     {m.time}
                                     {m.from === 'clinic' && (
-                                      <CheckCheck className="h-3 w-3 text-[var(--primary)]" aria-hidden="true" />
+                                      <CheckCheck className="h-3 w-3 text-[#1C46C8]" aria-hidden="true" />
                                     )}
                                   </span>
                                 </div>
-                              </motion.div>
+                              </div>
                             ))}
                             {typing && (
-                              <div className="bub out flex gap-1 py-3" aria-label="Svastha is typing">
+                              <div className="bub out flex gap-1.5 py-3" aria-label="Svastha is typing">
                                 {[0, 1, 2].map((i) => (
-                                  <span key={i} className="typing-dot h-1.5 w-1.5 rounded-full bg-[var(--muted)]" style={{ animationDelay: `${i * 0.15}s` }} />
+                                  <span
+                                    key={i}
+                                    className="typing-dot h-1.5 w-1.5 rounded-full bg-[var(--muted)]"
+                                    style={{ animationDelay: `${i * 0.15}s` }}
+                                  />
                                 ))}
                               </div>
                             )}
                           </div>
-                          <div>
+                          <div className="b-card">
                             <p className="sv-label">Send as patient</p>
-                            <div className="mt-2 grid gap-2">
+                            <div className="mt-3 grid gap-2">
                               {QUICK_REPLIES.map((q) => (
-                                <button key={q.id} type="button" className="sv-btn quiet !justify-start !py-2 text-left" onClick={() => ask(q.id)} disabled={typing}>
+                                <button
+                                  key={q.id}
+                                  type="button"
+                                  className="sv-btn quiet !justify-start !rounded-[14px] !py-2.5 text-left"
+                                  onClick={() => ask(q.id)}
+                                  disabled={typing}
+                                >
                                   {q.label}
                                 </button>
                               ))}
@@ -556,80 +725,111 @@ export function LiveDemo() {
                       </div>
                     )}
 
-                    {screen === 'chart' && (
-                      <div>
-                        <PageHead title="Dental chart" sub="Tap a tooth, then set its condition. Right side shown, sample patient." />
-                        <div className="mt-4 rounded-[10px] border border-[var(--line)] bg-[var(--surface)] p-3 sm:p-4">
-                          {[UPPER, LOWER].map((row, ri) => (
-                            <div key={ri} className={ri ? 'mt-3' : ''}>
-                              <p className="sv-label mb-1.5">{ri ? 'Lower right' : 'Upper right'}</p>
-                              <div className="grid grid-cols-8 gap-1 sm:gap-1.5">
-                                {row.map((code) => {
-                                  const c = teeth[code] ?? 'healthy';
-                                  return (
-                                    <button
-                                      key={code}
-                                      type="button"
-                                      onClick={() => setSelTooth(code)}
-                                      aria-pressed={selTooth === code}
-                                      aria-label={`Tooth ${code}: ${CONDITIONS.find((x) => x.key === c)?.label}`}
-                                      className={`tooth c-${c} ${selTooth === code ? 'sel' : ''}`}
-                                    >
-                                      <span className="code">{code}</span>
-                                      <span className="mark" aria-hidden="true">{MARK[c]}</span>
-                                    </button>
-                                  );
-                                })}
+                    {screen === 'patient' && (
+                      <div className="space-y-4">
+                        <PageHead
+                          title="Patient Portal (:3001)"
+                          sub="Detached warm-sand mobile-first portal where patients sign in via WhatsApp OTP to see their 3D teeth, sittings, and PDFs."
+                        />
+                        <div className="grid gap-4 rounded-[22px] bg-gradient-to-b from-[#EDE7E0] to-[#F5F5F7] p-4 sm:p-5 lg:grid-cols-12">
+                          {/* Left Warm Sand Hero + 2x2 Pastel Bento Tiles */}
+                          <div className="space-y-3 lg:col-span-6">
+                            <div className="rounded-[20px] bg-[#E9E2D8] p-4 shadow-xs">
+                              <p className="text-xs font-semibold text-[#55524D]">Welcome Back · Karthik Kumar</p>
+                              <h4 className="mt-1 text-lg font-bold text-[#111413]">Next visit: Thu, 10:30 AM</h4>
+                              <p className="text-xs text-[#55524D]">Root canal sitting 2 · Dr. Priya · Sunrise Dental</p>
+                              <div className="mt-3 flex flex-wrap gap-2">
+                                <span className="rounded-full bg-white/70 px-2.5 py-1 text-[11px] font-semibold text-[#111413]">
+                                  1 Upcoming
+                                </span>
+                                <span className="rounded-full bg-white/70 px-2.5 py-1 text-[11px] font-semibold text-[#111413]">
+                                  3 Teeth noted
+                                </span>
+                                <span className="rounded-full bg-white/70 px-2.5 py-1 text-[11px] font-semibold text-[#111413]">
+                                  Paid in full
+                                </span>
                               </div>
                             </div>
-                          ))}
-                          <div className="mt-4 flex flex-wrap gap-1.5 border-t border-dashed border-[var(--line)] pt-3">
-                            {CONDITIONS.map((c) => (
+                            <div className="grid grid-cols-2 gap-2.5">
                               <button
-                                key={c.key}
                                 type="button"
-                                className={`sv-btn ${selTooth && (teeth[selTooth] ?? 'healthy') === c.key ? 'primary' : 'quiet'}`}
-                                onClick={() => setCondition(c.key)}
-                                disabled={!selTooth}
+                                onClick={() => setScreen('chart')}
+                                className="cursor-pointer rounded-[18px] bg-[#C8CCFC] p-3.5 text-left transition-transform hover:-translate-y-0.5"
                               >
-                                {c.label}
+                                <strong className="block text-sm text-[#111413]">My Teeth</strong>
+                                <small className="text-[11.5px] text-[#3A4240]">Read-only 3D chart</small>
                               </button>
-                            ))}
+                              <div className="rounded-[18px] bg-[#EDE7E0] p-3.5">
+                                <Calendar className="mb-1 h-4 w-4 text-[#111413]" aria-hidden="true" />
+                                <strong className="block text-sm text-[#111413]">Visits</strong>
+                                <small className="text-[11.5px] text-[#3A4240]">1 Upcoming · 3 Done</small>
+                              </div>
+                              <div className="rounded-[18px] bg-[#E8DC88] p-3.5">
+                                <FileText className="mb-1 h-4 w-4 text-[#111413]" aria-hidden="true" />
+                                <strong className="block text-sm text-[#111413]">Records</strong>
+                                <small className="text-[11.5px] text-[#3A4240]">2 Rx · 3 Reports · 1 Bill</small>
+                              </div>
+                              <div className="rounded-[18px] bg-[#C6DCD3] p-3.5">
+                                <ShieldCheck className="mb-1 h-4 w-4 text-[#111413]" aria-hidden="true" />
+                                <strong className="block text-sm text-[#111413]">Privacy</strong>
+                                <small className="text-[11.5px] text-[#3A4240]">DPDP export &amp; consent</small>
+                              </div>
+                            </div>
                           </div>
-                          <AnimatePresence initial={false}>
-                            {selTooth && teeth[selTooth] === 'rct_needed' && (
-                              <motion.p
-                                key="plan"
-                                initial={reduced ? false : { opacity: 0, y: 6 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0 }}
-                                className="mt-3 border-l-4 border-[var(--primary)] bg-[var(--primary-soft)] px-3 py-2.5 text-[13.5px]"
-                              >
-                                <strong>Tooth {selTooth}: root canal.</strong> Usually two or three sittings. In Svastha One each sitting gets its own reminder, so the treatment does not stop after visit one.
-                              </motion.p>
-                            )}
-                          </AnimatePresence>
-                          <p className="mt-3 flex items-center gap-2 text-[12.5px] text-[var(--muted)]">
-                            <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
-                            {needsAttention} {needsAttention === 1 ? 'tooth needs' : 'teeth need'} attention on this side.
-                          </p>
+
+                          {/* Right Sitting Stepper */}
+                          <div className="rounded-[20px] bg-white p-4 shadow-xs lg:col-span-6">
+                            <div className="flex items-start justify-between">
+                              <div>
+                                <span className="sv-label">Treatment plan</span>
+                                <h4 className="mt-1 text-base font-bold text-[#111413]">Root canal · Tooth 16</h4>
+                              </div>
+                              <span className="chip accent">1 / 3 Done</span>
+                            </div>
+                            <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#EDE7E0]">
+                              <div className="h-full w-1/3 rounded-full bg-[#1C46C8]" />
+                            </div>
+                            <ol className="mt-4 space-y-2.5 text-xs">
+                              <li className="flex items-center justify-between rounded-[14px] bg-[#E3F9EE]/70 px-3 py-2.5">
+                                <div>
+                                  <strong className="block text-[#111413]">Sitting 1</strong>
+                                  <span className="text-[var(--muted)]">Done · Access &amp; cleaning</span>
+                                </div>
+                                <span className="chip ok">Done</span>
+                              </li>
+                              <li className="flex items-center justify-between rounded-[14px] bg-[#E8EEFD] px-3 py-2.5">
+                                <div>
+                                  <strong className="block text-[#111413]">Sitting 2</strong>
+                                  <span className="text-[var(--muted)]">Thu, 10:30 AM · Reminder sent</span>
+                                </div>
+                                <span className="chip accent">Scheduled</span>
+                              </li>
+                              <li className="flex items-center justify-between rounded-[14px] bg-[#F4F5F4] px-3 py-2.5">
+                                <div>
+                                  <strong className="block text-[#111413]">Sitting 3</strong>
+                                  <span className="text-[var(--muted)]">Date to be set by your dentist</span>
+                                </div>
+                                <span className="chip">Pending</span>
+                              </li>
+                            </ol>
+                          </div>
                         </div>
                       </div>
                     )}
                   </motion.div>
                 </AnimatePresence>
 
-                {/* Toast (same role as the app's .qtoast) */}
+                {/* Toast (matches .qtoast) */}
                 <div aria-live="polite" className="pointer-events-none absolute inset-x-3 bottom-3 flex justify-center sm:inset-x-5">
                   <AnimatePresence>
                     {toast && (
                       <motion.div
                         key={toast}
-                        initial={reduced ? false : { opacity: 0, y: 12, scale: 0.98 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 6 }}
-                        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                        className="max-w-md rounded-[4px] border border-[var(--ink)] bg-[var(--ink)] px-3.5 py-2.5 text-[13px] font-bold text-[var(--surface)] shadow-lg"
+                        initial={reduced ? false : { opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 4 }}
+                        transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                        className="max-w-md rounded-full bg-[#111413] px-4 py-2 text-[13px] font-bold text-white shadow-lg"
                       >
                         {toast}
                       </motion.div>
@@ -641,7 +841,7 @@ export function LiveDemo() {
           </div>
         </Reveal>
 
-        <p className="mt-5 text-center text-xs text-[#8FA3AD]">
+        <p className="mt-5 text-center text-xs text-[#9AA8A3]">
           Sample patients and numbers, made up for this demo. The real product keeps your clinic&apos;s own data.
         </p>
       </div>
@@ -652,8 +852,8 @@ export function LiveDemo() {
 function PageHead({ title, sub }: { title: string; sub: string }) {
   return (
     <header>
-      <h3 className="text-[22px] font-semibold leading-tight tracking-[-0.015em] text-[var(--ink)]">{title}</h3>
-      <p className="mt-1 max-w-[62ch] text-[13.5px] text-[var(--muted)]">{sub}</p>
+      <h3 className="text-[20px] font-semibold leading-tight tracking-[-0.015em] text-[#111413]">{title}</h3>
+      <p className="mt-0.5 max-w-[62ch] text-[13px] text-[var(--muted)]">{sub}</p>
     </header>
   );
 }

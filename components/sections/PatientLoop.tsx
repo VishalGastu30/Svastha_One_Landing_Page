@@ -10,7 +10,7 @@ const STEPS = [
     when: 'Booking',
     short: 'Booked',
     title: 'A visit is booked and confirmed on WhatsApp.',
-    body: 'Walk-ins and phone bookings land in one queue. The patient gets a confirmation without anyone typing it.',
+    body: 'Walk-ins and online bookings land in one queue. The patient gets a confirmation without anyone typing it.',
     visual: { kind: 'chip', tone: 'ok', text: 'Confirmed on WhatsApp' },
   },
   {
@@ -33,8 +33,8 @@ const STEPS = [
     code: '04',
     when: 'In the chair',
     short: 'Consult',
-    title: 'The dentist sets the next sitting before they leave.',
-    body: 'Notes, teeth and treatment stay on one record. Choosing the next interval queues the next reminder automatically.',
+    title: 'The dentist charts teeth & sets the next sitting.',
+    body: '3D tooth notes, structured prescriptions, and treatment sittings stay on one record. Choosing the next interval queues the next reminder automatically.',
     visual: { kind: 'chip', tone: 'accent', text: 'Sitting 3 of 3 · Monday 10:30' },
   },
   {
@@ -69,7 +69,7 @@ export function PatientLoop() {
   const [active, setActive] = useState(0);
 
   const { scrollYProgress } = useScroll({ target: listRef, offset: ['start 62%', 'end 70%'] });
-  const smooth = useSpring(scrollYProgress, { stiffness: 120, damping: 26, mass: 0.4 });
+  const smooth = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.35 });
   const progress = reduced ? scrollYProgress : smooth;
   const ring = useTransform(progress, [0, 1], [0.02, 1]);
 
@@ -87,7 +87,7 @@ export function PatientLoop() {
   };
 
   return (
-    <section id="walkthrough" className="relative scroll-mt-20 border-t border-[var(--line)] bg-[var(--surface)] py-20 sm:py-28">
+    <section id="walkthrough" className="relative scroll-mt-20 border-t border-[var(--line)] bg-white/75 py-20 sm:py-28">
       <div className="mx-auto max-w-[1320px] px-[clamp(1rem,4vw,3rem)]">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Sticky loop diagram */}
@@ -106,10 +106,10 @@ export function PatientLoop() {
                     key={s.code}
                     type="button"
                     onClick={() => jumpTo(i)}
-                    className={`rounded-[4px] border px-2.5 py-1.5 font-mono-num text-[11px] font-medium transition-colors cursor-pointer ${
+                    className={`rounded-full border px-3 py-1.5 font-mono-num text-[11px] font-semibold transition-colors cursor-pointer ${
                       i === active
-                        ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
-                        : 'border-[var(--line)] bg-[var(--bg)] text-[var(--ink-2)] hover:border-[var(--line-strong)]'
+                        ? 'border-[#111413] bg-[#111413] text-white'
+                        : 'border-[rgba(17,20,19,0.12)] bg-white text-[var(--ink-2)]'
                     }`}
                   >
                     {s.code} · {s.short}
@@ -117,18 +117,17 @@ export function PatientLoop() {
                 ))}
               </div>
 
-              <div className="relative mx-auto mt-8 hidden aspect-square w-full max-w-[340px] lg:block">
+              <div className="glass relative mx-auto mt-8 hidden aspect-square w-full max-w-[340px] p-5 lg:block">
                 <svg viewBox="0 0 320 320" className="h-full w-full overflow-visible" aria-hidden="true">
-                  <circle cx={C} cy={C} r={R} fill="none" stroke="var(--line)" strokeWidth="2" />
-                  <circle cx={C} cy={C} r={R} fill="none" stroke="var(--line-strong)" strokeWidth="1" className="flow-dash" opacity="0.7" />
+                  <circle cx={C} cy={C} r={R} fill="none" stroke="rgba(17,20,19,0.08)" strokeWidth="2.5" />
                   <motion.circle
                     cx={C}
                     cy={C}
                     r={R}
                     fill="none"
-                    stroke="var(--primary)"
-                    strokeWidth="4"
-                    strokeLinecap="butt"
+                    stroke="#1EC98B"
+                    strokeWidth="4.5"
+                    strokeLinecap="round"
                     transform={`rotate(-90 ${C} ${C})`}
                     style={{ pathLength: ring }}
                   />
@@ -138,17 +137,17 @@ export function PatientLoop() {
                     const cur = i === active;
                     return (
                       <g key={s.code}>
-                        {cur && <circle cx={x} cy={y} r="22" fill="var(--primary)" opacity="0.14" className="origin-center" />}
+                        {cur && <circle cx={x} cy={y} r="22" fill="#1EC98B" opacity="0.18" />}
                         <circle
                           cx={x}
                           cy={y}
                           r="15"
-                          fill={on ? 'var(--primary)' : 'var(--surface)'}
-                          stroke={on ? 'var(--primary)' : 'var(--line-strong)'}
+                          fill={on ? '#111413' : '#FFFFFF'}
+                          stroke={on ? '#111413' : 'rgba(17,20,19,0.2)'}
                           strokeWidth="2"
-                          style={{ transition: 'fill 300ms var(--ease-out), stroke 300ms var(--ease-out)' }}
+                          style={{ transition: 'fill 220ms ease, stroke 220ms ease' }}
                         />
-                        <text x={x} y={y + 4} textAnchor="middle" fontSize="11" fontFamily="var(--font-mono)" fontWeight="500" fill={on ? '#fff' : 'var(--muted)'}>
+                        <text x={x} y={y + 4} textAnchor="middle" fontSize="11" fontFamily="var(--font-mono)" fontWeight="600" fill={on ? '#fff' : 'var(--muted)'}>
                           {s.code}
                         </text>
                       </g>
@@ -171,15 +170,9 @@ export function PatientLoop() {
                 })}
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
                   <span className="sv-label">Now</span>
-                  <motion.span
-                    key={active}
-                    initial={reduced ? false : { opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                    className="mt-2 font-serif-display text-[28px] font-semibold leading-none tracking-[-0.02em]"
-                  >
+                  <span className="mt-2 font-serif-display text-[28px] font-semibold leading-none tracking-[-0.02em] text-[#111413]">
                     {STEPS[active].short}
-                  </motion.span>
+                  </span>
                   <span className="font-mono-num mt-2 text-[11px] uppercase tracking-[0.06em] text-[var(--muted)]">{STEPS[active].when}</span>
                 </div>
               </div>
@@ -192,7 +185,7 @@ export function PatientLoop() {
               <span aria-hidden="true" className="absolute bottom-3 left-[19px] top-3 w-px bg-[var(--line)]" />
               <motion.span
                 aria-hidden="true"
-                className="absolute bottom-3 left-[18px] top-3 w-[3px] origin-top bg-[var(--primary)]"
+                className="absolute bottom-3 left-[18px] top-3 w-[3px] origin-top rounded-full bg-[#1EC98B]"
                 style={{ scaleY: reduced ? 1 : progress }}
               />
               {STEPS.map((s, i) => {
@@ -203,25 +196,27 @@ export function PatientLoop() {
                     ref={(el) => {
                       itemRefs.current[i] = el;
                     }}
-                    className="relative pb-14 pl-14 last:pb-2 sm:pb-20"
+                    className="relative pb-12 pl-14 last:pb-2 sm:pb-16"
                   >
                     <span
                       aria-hidden="true"
-                      className={`absolute left-0 top-0 z-10 flex h-10 w-10 items-center justify-center rounded-full border-2 font-mono-num text-[12px] font-medium transition-colors duration-300 ${
-                        on ? 'border-[var(--primary)] bg-[var(--primary)] text-white' : 'border-[var(--line-strong)] bg-[var(--surface)] text-[var(--muted)]'
+                      className={`absolute left-0 top-0 z-10 flex h-10 w-10 items-center justify-center rounded-full border-2 font-mono-num text-[12px] font-semibold transition-colors duration-200 ${
+                        on
+                          ? 'border-[#111413] bg-[#111413] text-white'
+                          : 'border-[rgba(17,20,19,0.18)] bg-white text-[var(--muted)]'
                       }`}
                     >
                       {s.code}
                     </span>
                     <Reveal>
                       <p className="eyebrow !text-[var(--muted)]">{s.when}</p>
-                      <h3 className="mt-2 text-[clamp(1.4rem,2.2vw,1.9rem)] font-semibold leading-[1.12] tracking-[-0.02em]">{s.title}</h3>
-                      <p className="mt-3 max-w-[56ch] text-base leading-relaxed text-[var(--ink-2)]">{s.body}</p>
-                      <div className="mt-5">
+                      <h3 className="mt-2 text-[clamp(1.4rem,2.2vw,1.85rem)] font-semibold leading-[1.12] tracking-[-0.02em]">{s.title}</h3>
+                      <p className="mt-2.5 max-w-[56ch] text-base leading-relaxed text-[var(--ink-2)]">{s.body}</p>
+                      <div className="mt-4">
                         {s.visual.kind === 'bubble' ? (
-                          <div className="bub out !ml-0 max-w-[420px] !rounded-[12px_12px_12px_3px]">{s.visual.text}</div>
+                          <div className="bub out !ml-0 max-w-[420px] !rounded-[16px_16px_16px_6px]">{s.visual.text}</div>
                         ) : (
-                          <span className={`chip ${s.visual.tone} !px-2.5 !py-2 !text-[11.5px]`}>{s.visual.text}</span>
+                          <span className={`chip ${s.visual.tone} !px-3 !py-1.5 !text-[11px]`}>{s.visual.text}</span>
                         )}
                       </div>
                     </Reveal>

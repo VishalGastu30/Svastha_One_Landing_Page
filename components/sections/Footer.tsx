@@ -3,7 +3,7 @@ import { BrandLogo } from '@/components/sections/Navbar';
 
 export function Footer() {
   return (
-    <footer className="border-t border-[var(--line)] bg-[var(--surface)]">
+    <footer className="border-t border-[var(--line)] bg-white/75 backdrop-blur-md">
       <div className="mx-auto max-w-[1320px] px-[clamp(1rem,4vw,3rem)] py-12">
         <div className="grid gap-8 md:grid-cols-12">
           <div className="md:col-span-5">
